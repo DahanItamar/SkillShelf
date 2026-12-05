@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "dropoff",
+  "displayName": "Dropoff",
+  "version": "0.1.0",
+  "description": "Where do new users get stuck before they get value? Read-only trace of the real first-run path of a web or mobile app, from entry through sign-up, sign-in, redirects, verification, onboarding and permission prompts to the first moment of value the owner names. Reports a numbered path map with file:line, counts of steps, required fields and gates, and findings DRP-001 and up, each tied to a quoted source, with the smallest code fix.",
+  "author": {
+    "name": "Itamar Dahan",
+    "url": "https://github.com/DahanItamar"
+  },
+  "homepage": "https://github.com/DahanItamar/SkillShelf/tree/main/plugins/dropoff",
+  "repository": "https://github.com/DahanItamar/SkillShelf",
+  "license": "MIT",
+  "keywords": [
+    "onboarding",
+    "signup",
+    "activation",
+    "authentication",
+    "forms",
+    "ux",
+    "react",
+    "nextjs",
+    "review"
+  ]
+}

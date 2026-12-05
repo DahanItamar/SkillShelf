@@ -132,6 +132,18 @@ jobs:
         working-directory: plugins/extant
         run: node --test scripts/check.test.mjs
 
+  dropoff-check:
+    name: dropoff / maintainer check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Maintainer check
+        working-directory: plugins/dropoff
+        run: node --test scripts/check.test.mjs
+
   portability:
     name: portability / every SKILL.md is valid
     runs-on: ubuntu-latest

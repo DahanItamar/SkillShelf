@@ -12,7 +12,7 @@
 Plain Markdown in the open Agent Skills format. Works in Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI. No dependencies, nothing runs when you install.
 
 <a href="https://github.com/DahanItamar/SkillShelf/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DahanItamar/SkillShelf/ci.yml?branch=main&style=flat-square&label=verify&color=0F766E" alt="Verify workflow status" /></a>
-<img src="https://img.shields.io/badge/skills-9-0F766E?style=flat-square" alt="9 skills" />
+<img src="https://img.shields.io/badge/skills-10-0F766E?style=flat-square" alt="10 skills" />
 <img src="https://img.shields.io/badge/works%20in-5%20tools-0F766E?style=flat-square" alt="Works in 5 tools" />
 <img src="https://img.shields.io/badge/dependencies-0-0F766E?style=flat-square" alt="Zero dependencies" />
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0F766E?style=flat-square" alt="License: MIT" /></a>
@@ -38,6 +38,7 @@ Plain Markdown in the open Agent Skills format. Works in Claude Code, Codex, Cur
 | [**Storepass**](plugins/storepass) | Checks your real project before you submit to the App Store or Google Play: permission strings, privacy manifest, login, payments, account deletion, target level. Read-only, every rule cites an official page. | 0.1.0 |
 | [**Vacuous**](plugins/vacuous) | Asks of every behaviour in your tests: if someone broke this, which test would fail? Finds tests that cannot fail, with the assertion that would. Read-only. | 0.1.0 |
 | [**Extant**](plugins/extant) | Checks that every package, import, flag and config key an AI-written change references actually exists, and prints the read-only command to check the rest. Never installs. | 0.1.0 |
+| [**Dropoff**](plugins/dropoff) | Traces your app's real first-run path from entry to the first value you name: sign-up, sign-in, redirects, email confirmation, tours, permission prompts, the first screen. Counts steps, required fields and gates, and every finding cites a quoted source. Read-only. | 0.1.0 |
 
 Each skill has its own README with examples and limits.
 
@@ -50,7 +51,7 @@ Pick your tool. Each skill is a folder with a `SKILL.md`; copy only the ones you
 
 ```bash
 /plugin marketplace add DahanItamar/SkillShelf
-/plugin install edgecase@skillshelf     # or regwise, blueprint, showcase, casebook, truthpath, storepass, vacuous, extant
+/plugin install edgecase@skillshelf     # or regwise, blueprint, showcase, casebook, truthpath, storepass, vacuous, extant, dropoff
 ```
 
 </details>
@@ -113,6 +114,7 @@ Run `/skills` inside Gemini CLI to see what loaded.
 | Storepass | `plugins/storepass/skills/storepass` |
 | Vacuous | `plugins/vacuous/skills/vacuous` |
 | Extant | `plugins/extant/skills/extant` |
+| Dropoff | `plugins/dropoff/skills/dropoff` |
 
 > [!TIP]
 > Codex and Cursor both read `.agents/skills/`, so one copy in a repo serves a mixed team.
