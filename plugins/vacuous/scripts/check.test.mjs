@@ -48,7 +48,7 @@ const MUTANTS = {
   M10b: ['db.audit("order.saved", id)', 'db.audit("", id)'],
   M11: ["export function openOrders(orders) {\n", "export function openOrders(orders) {\n  return [];\n"],
   M11b: ['\n    .filter((o) => o.status === "open")', ""],
-  M12: ["\n    .sort((a, b) => b.createdAt - a.createdAt);", ";"],
+  M11c: ["\n    .sort((a, b) => b.createdAt - a.createdAt);", ";"],
 };
 
 test("SKILL.md frontmatter: name equals its folder, description is 900 characters or fewer", () => {
@@ -209,7 +209,7 @@ test("findings cite real lines, ids run in order, and the summary matches the re
   const recommended = findings.length - required;
   const verdicts = [...expected.matchAll(/^\| B\d\d \|.*\| (pinned|weak|unpinned) \|$/gm)].map((m) => m[1]);
   const count = (v) => verdicts.filter((x) => x === v).length;
-  assert.equal(verdicts.length, 12);
+  assert.equal(verdicts.length, 11);
   const summary = `Vacuous: ${count("pinned")} pinned, ${count("weak")} weak, ${count("unpinned")} unpinned of ${verdicts.length} behaviours; ${required} required and ${recommended} recommended findings. Read-only; nothing was run or changed.`;
   assert.ok(expected.trimEnd().endsWith(summary), "the summary line does not match the table and findings");
   const srcLines = text(join(PLANTED, "src", "orders.mjs")).split("\n").length;
@@ -240,4 +240,37 @@ test("the skill, the README and the expected report agree on finding order, form
   assert.ok(/cited line is/i.test(skill), "SKILL.md must say which line a finding cites");
   const go = text(join(SKILL_DIR, "references", "languages.md")).split(/^## /m).find((x) => x.startsWith("Go"));
   assert.ok(!/^- swallowed-failure:.*testify/m.test(go), "testify assert must not be listed as a swallowed-failure");
+});
+
+test("the skill and the expected report use one table, one result format, one Why wording and one scope line", () => {
+  const skill = text(join(SKILL_DIR, "SKILL.md"));
+  const expected = text(EXPECTED);
+  const header = "Id | Behaviour | Source | Tests that reach it | Mutation and result | Verdict";
+  assert.ok(skill.includes(header), "SKILL.md must name the table columns");
+  assert.ok(expected.includes(`| ${header.replaceAll(" | ", " | ")} |`.replace("| Id", "| Id")) || expected.includes("| Id | Behaviour | Source | Tests that reach it | Mutation and result | Verdict |"));
+  assert.ok(/<mutation name>: caught <test file:line/.test(skill) && /<mutation name>: survives, /.test(skill), "SKILL.md must define both result forms");
+  const rows = [...expected.matchAll(/^\| B(\d\d) \|.*$/gm)];
+  assert.equal(rows.length, 11);
+  rows.forEach((m, i) => {
+    assert.equal(Number(m[1]), i + 1, "rows are numbered in order");
+    for (const id of m[0].matchAll(/\bM(\d\d)[a-z]? [^:|;]+: (?:caught|survives)/g)) {
+      assert.equal(Number(id[1]), Number(m[1]), `${id[0]}: a mutation takes its row number`);
+    }
+  });
+  assert.ok(/One row per statement/.test(skill));
+  assert.ok(/or the line that holds the fixed date or value/.test(skill));
+  const scope = expected.split("\n")[0];
+  const sm = scope.match(/^Scope: (\d+) test files? \((.+)\), (\d+) source files? read, (\d+) skipped \(generated, vendored, snapshots\)$/);
+  assert.ok(sm, `the scope line does not follow the template: ${scope}`);
+  assert.equal(sm[1] === "1" ? "test file" : "test files", scope.match(/test files?/)[0]);
+  for (const m of expected.matchAll(/^### VAC-\d{3} \[(required|recommended)\] .+\n- Code: .+\n- (Why [a-z ]+):/gm)) {
+    assert.equal(m[2], m[1] === "required" ? "Why it cannot fail" : "Why it is weak");
+  }
+  assert.ok(/Why it is weak:/.test(skill) && /Why it cannot fail:/.test(skill));
+  const mutations = text(join(SKILL_DIR, "references", "mutations.md"));
+  assert.ok(!/go-mutesting.*\n.*\n.*Quote: "Every target/.test(mutations), "go-mutesting has no sourced command");
+  assert.ok(/Quote: "mutmut run"/.test(mutations));
+  const languages = text(join(SKILL_DIR, "references", "languages.md"));
+  assert.ok(languages.includes("https://github.com/stretchr/testify"));
+  assert.equal([...languages.matchAll(/^- skipped \(node:test/gm)].length, 1);
 });

@@ -2,11 +2,27 @@
 
 Evidence for these comes from the tool's own help, the project's own files and the installed sources. Where a page states how a tool behaves, it is quoted as the page read on 2026-12-05. A rule without a quote is a procedure of this skill, not a claim about a tool.
 
-## CLI commands and flags
+## CLI subcommands and flags
 
-Procedure. Take the flag to the tool's own help: `<tool> --help` or `<tool> <subcommand> --help`, for a tool already installed on this machine and found on the path. Never run a script inside the repository to read its help, never run the tool with any other argument, and never go through a package runner (below). A recording of the help output counts only if it was in the repository before the change. A flag the help does not list is unverified-local. If the tool is not installed, or is a different version from the one the project pins, say so under "Not checked".
+Procedure. A subcommand or flag is verified only by help output or documentation that was already in the repository at the base: a recorded copy of the tool's help, a man page or a README kept in the repo, or a script in `scripts` for `npm test`, `npm start` and `npm run <name>`. Without that it is unverified-local, and the finding prints the check for the user: `<tool> <subcommand> --help`, run from a folder outside the repository, with the tool's own built-in help only. A recording counts only if it was in the repository before the change.
 
-Package runners are never used to read help, because they fetch a package and run it:
+Flags move between tools that look alike. A flag taken from one package manager and used on another is the commonest case.
+
+- `--frozen-lockfile` is a Yarn flag.
+  Source: https://classic.yarnpkg.com/lang/en/docs/cli/install/
+  Quote: "yarn install --frozen-lockfile Don't generate a yarn.lock lockfile and fail if an update is needed."
+- npm's own command for the same job is `npm ci`.
+  Source: https://docs.npmjs.com/cli/v11/commands/npm-ci
+  Quote: "If dependencies in the package lock do not match those in package.json, npm ci will exit with an error, instead of updating the package lock."
+- A flag that npm does not define is not rejected. It becomes a configuration parameter, so "the command ran" is not evidence that the flag exists.
+  Source: https://docs.npmjs.com/cli/v11/using-npm/config
+  Quote: "Putting --foo bar on the command line sets the foo configuration parameter to "bar"."
+
+## Safe form of a printed command
+
+The skill runs none of these. The user runs them, and the safe form is part of what is printed.
+
+Never through a package runner. A runner fetches a package and runs it, which is the thing this skill guards against:
 
 - `npx` and `npm exec`.
   Source: https://docs.npmjs.com/cli/v11/commands/npm-exec
@@ -22,37 +38,46 @@ Package runners are never used to read help, because they fetch a package and ru
   Quote: "Use bunx to auto-install and run packages from npm."
 - `uvx`.
   Source: https://docs.astral.sh/uv/guides/tools/
-  Quote: "The uvx command invokes a tool without installing it."
+  Quote: "Tools are installed into temporary, isolated environments when using uvx."
 - `pipx run`.
   Source: https://pipx.pypa.io/stable/
   Quote: "Run the latest version of any app in a temporary environment with pipx run, without installing it first."
-- `go run` with a version suffix.
+- `go run`, in every form.
   Source: https://pkg.go.dev/cmd/go
+  Quote: "Run compiles and runs the named main Go package."
   Quote: "If the package argument has a version suffix (like @latest or @v1.0.0)"
-  Quote: "This is useful for running programs without affecting the dependencies of the main module."
 
-Flags move between tools that look alike. A flag taken from one package manager and used on another is the commonest case.
+Only built-in subcommands. In pnpm a name that is not a command runs a script from the repository, so print the full built-in subcommand and never a bare name.
 
-- `--frozen-lockfile` is a Yarn flag.
-  Source: https://classic.yarnpkg.com/lang/en/docs/cli/install/
-  Quote: "yarn install --frozen-lockfile Don't generate a yarn.lock lockfile and fail if an update is needed."
-- npm's own command for the same job is `npm ci`.
-  Source: https://docs.npmjs.com/cli/v11/commands/npm-ci
-  Quote: "If dependencies in the package lock do not match those in package.json, npm ci will exit with an error, instead of updating the package lock."
-- A flag that npm does not define is not rejected. It becomes a configuration parameter, so "the command ran" is not evidence that the flag exists.
-  Source: https://docs.npmjs.com/cli/v11/using-npm/config
-  Quote: "Putting --foo bar on the command line sets the foo configuration parameter to "bar"."
+- https://pnpm.io/cli/run
+  Quote: "pnpm watch is a shorthand for pnpm run watch."
+
+From a folder outside the repository. Several tools read configuration from the current folder before they do anything:
+
+- Python puts the current folder first on the module search path when it runs with `-m`, so `python -m pip` can load a file from the repository. Print `pip`, and not `python -m pip`.
+  Source: https://docs.python.org/3/library/sys_path_init.html
+  Quote: "Otherwise, the first entry is the current directory, which is the case when executing the interactive shell, a -c command, or -m module."
+- Maven reads JVM options from the project.
+  Source: https://maven.apache.org/configure.html
+  Quote: "Starting with Maven 3.3.1+ you can define JVM configuration via .mvn/jvm.config file which means you can define the options for your build on a per project base."
+- Go can download a toolchain that a `go.mod` asks for. Print `GOTOOLCHAIN=local` before `go`, which means the toolchain that shipped with the command.
+  Source: https://go.dev/doc/toolchain
+  Quote: "It first looks in the PATH for a program named go1.21.9 and otherwise downloads and caches a copy of the Go 1.21.9 toolchain."
+  Quote: "local indicates the bundled Go toolchain (the one that shipped with the go command being run)"
 
 ## Reading the diff
 
-Procedure. Every `git diff` is run with `--no-ext-diff`, so that no external diff driver from the configuration is run.
+Procedure. Every `git diff` is run with `--no-ext-diff` and `--no-textconv`, so that no external diff driver or text conversion filter from the configuration is run.
 
 - https://git-scm.com/docs/git-diff
   Quote: "--no-ext-diff Disallow external diff drivers."
+  Quote: "--textconv --no-textconv Allow (or disallow) external text conversion filters to be run when comparing binary files."
 
 ## Config keys
 
-Procedure. Look for the key in, in this order: a schema or type definition for the file, the code that reads the key, an existing config file or a documented example in the repository. A key found only in the lines the diff adds is the reference, not evidence. A key that is a near miss of an existing one (`maxConnections` and `maxConnection`) is reported with the existing key named. A key found only in a schema, document or code that the diff adds is not evidence.
+Procedure. Look for the key in, in this order, as the files were at the base: a schema or type definition for the file, the code that reads the key, an existing config file or a documented example in the repository. A key found only in the lines the diff adds, or in a schema, document or code that the diff adds, is not evidence. A key that is a near miss of an existing one (`maxConnections` and `maxConnection`) is reported with the existing key named.
+
+Classification. A key with no evidence at the base is unverified-local. When the schema at the base sets `additionalProperties` to false, the finding says the schema rejects the key and cites the schema line. When the schema allows extra keys, or there is no schema, the finding says what is missing and that nothing at the base reads the key.
 
 - A JSON schema can reject keys it does not list, or allow them. Read the schema's `additionalProperties` before deciding that an unlisted key is an error.
   Source: https://json-schema.org/understanding-json-schema/reference/object
@@ -61,7 +86,7 @@ Procedure. Look for the key in, in this order: a schema or type definition for t
 
 ## Environment variables
 
-Procedure. Look for the name in `.env.example`, the project's documentation, the Dockerfile, the compose and CI files, and the code that reads it. Never open a `.env` file or any file that holds real values. A variable the diff reads and nothing sets or documents is unverified-local, with the sentence "read but never set". A variable that belongs to a tool is checked against that tool's help or documentation.
+Procedure. Look for the name in `.env.example`, the project's documentation, the Dockerfile, the compose and CI files, and the code that reads it. Never open a `.env` file or any file that holds real values. A variable the diff reads and nothing sets or documents is unverified-local, with the sentence "read but never set". A variable that belongs to a tool is checked against that tool's documentation kept in the repository at the base; otherwise it is unverified-local with the check printed for the user.
 
 - A Dockerfile sets a variable with `ENV`.
   Source: https://docs.docker.com/reference/dockerfile/
@@ -69,4 +94,4 @@ Procedure. Look for the name in `.env.example`, the project's documentation, the
 
 ## API symbols
 
-Procedure. Find the definition: in the installed sources of the dependency, in its type definitions or stubs, or in the repository for the project's own code. Check the name, the number and names of the arguments, and where the symbol lives (a method of another class with a similar name is a miss). If the dependency is not installed, the symbol is unverified-local; name the dependency and the version the project pins, and ask the user for the documentation page or for permission to run a registry command from `ecosystems.md`.
+Procedure. Find the definition: in the installed sources of a dependency that the manifest or lockfile at the base lists, in its type definitions or stubs, or in the repository for the project's own code. Check the name, the number and names of the arguments, and where the symbol lives (a method of another class with a similar name is a miss). If the dependency's sources are not installed, the symbol goes under "Not checked" and is not a finding: name the dependency and the version the project pins, and ask the user for its documentation. No registry command is printed for a symbol.

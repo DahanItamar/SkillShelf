@@ -54,9 +54,9 @@ Name a command only when the project already uses the tool. Print it; do not run
   Source: https://stryker-mutator.io/docs/stryker-js/getting-started/
   Quote: "Run Stryker to mutation test your project npx stryker run"
   Quote: "inspect the stryker.config.mjs file"
-- Python, mutmut.
+- Python, mutmut. Print `mutmut run` only.
   Source: https://raw.githubusercontent.com/boxed/mutmut/main/README.rst
-  Quote: "pip install mutmut mutmut run"
+  Quote: "mutmut run"
 - Java and Kotlin, PIT. Maven and Gradle commands.
   Source: https://pitest.org/quickstart/maven/
   Quote: "mvn test-compile org.pitest:pitest-maven:mutationCoverage"
@@ -65,11 +65,9 @@ Name a command only when the project already uses the tool. Print it; do not run
 - Rust, cargo-mutants.
   Source: https://github.com/sourcefrog/cargo-mutants
   Quote: "From within a Rust source directory, just run cargo mutants"
-- Go, gremlins and go-mutesting.
+- Go, gremlins.
   Source: https://raw.githubusercontent.com/go-gremlins/gremlins/main/README.md
   Quote: "gremlins unleash"
-  Source: https://raw.githubusercontent.com/zimmski/go-mutesting/master/README.md
-  Quote: "Every target can be either a Go source file, a directory or a package. Directories and packages can also include the ... wildcard pattern which will search recursively for Go source files."
 - C#, Stryker.NET. Its optional config file is `stryker-config.json`.
   Source: https://stryker-mutator.io/docs/stryker-net/getting-started/
   Quote: "Simply run stryker and it will find your source project to mutate. dotnet stryker"

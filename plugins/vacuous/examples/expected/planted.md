@@ -12,8 +12,7 @@ Scope: 1 test file (JavaScript), 1 source file read, 0 skipped (generated, vendo
 | B08 | An empty order is rejected | src/orders.mjs:15 | none | M08 force the condition false: survives, no test reaches it | unpinned |
 | B09 | saveOrder returns the id the database gave | src/orders.mjs:18 | test/orders.test.mjs:46 | M09 return 0: survives, the one test that calls saveOrder ignores its result and the id test calls its own mock | unpinned |
 | B10 | A saved order is audited with its id | src/orders.mjs:17 | test/orders.test.mjs:47 | M10 remove the call: caught test/orders.test.mjs:47; M10b empty a string, the event name: survives, only the call count is checked | weak |
-| B11 | Only open orders are listed | src/orders.mjs:23 | test/orders.test.mjs:56 | M11 return an empty list: survives, the loop body never runs; M11b remove filter: caught test/orders.test.mjs:56 | weak |
-| B12 | Open orders are newest first | src/orders.mjs:24 | test/orders.test.mjs:61 | M12 remove sort: survives, the only test that reaches it has one open order and no assertion on order | unpinned |
+| B11 | Only open orders are listed, newest first | src/orders.mjs:22 | test/orders.test.mjs:56, test/orders.test.mjs:62 | M11 return an empty list: survives, the loop body never runs; M11b remove filter: caught test/orders.test.mjs:56; M11c remove sort: survives, the only test that reaches it has one open order and no assertion on order | weak |
 
 ### VAC-001 [required] test/orders.test.mjs:10 assertion-free
 - Code: `shippingFee(50, "IL");`
@@ -23,7 +22,7 @@ Scope: 1 test file (JavaScript), 1 source file read, 0 skipped (generated, vendo
 
 ### VAC-002 [recommended] test/orders.test.mjs:18 nondeterministic
 - Code: `const total = applyCoupon(100, { percent: 10, expires: Date.parse("2030-01-01") });`
-- Why it fails for the wrong reason: the coupon is valid only until a fixed date. The suite is green today and goes red on 2030-01-01 with no change to the code.
+- Why it is weak: the coupon is valid only until a fixed date. The suite is green today and goes red on 2030-01-01 with no change to the code.
 - Behaviour affected: B07
 - Minimal assertion: build `expires` from the clock, `Date.now() + 60000`, or pass the clock into applyCoupon.
 
@@ -53,7 +52,7 @@ Scope: 1 test file (JavaScript), 1 source file read, 0 skipped (generated, vendo
 
 ### VAC-007 [recommended] test/orders.test.mjs:47 call-only
 - Code: `assert.equal(db.audit.mock.calls.length, 1);`
-- Why it cannot fail for the mutation that matters: it fails only if the audit call disappears. A wrong event name or a missing id still passes.
+- Why it is weak: it fails only if the audit call disappears. A wrong event name or a missing id still passes.
 - Behaviour affected: B10
 - Minimal assertion: `assert.deepEqual(db.audit.mock.calls[0].arguments, ["order.saved", 42]);`
 
@@ -66,9 +65,9 @@ Scope: 1 test file (JavaScript), 1 source file read, 0 skipped (generated, vendo
 ### VAC-009 [required] test/orders.test.mjs:62 tautology
 - Code: `assert.equal(out.length, out.length);`
 - Why it cannot fail: both sides are the same expression.
-- Behaviour affected: B12
+- Behaviour affected: B11
 - Minimal assertion: `assert.equal(out.length, 1);` and add a second open order to check the order, `assert.deepEqual(out.map((o) => o.id), [3, 1]);`
 
 Not reported: test/orders.test.mjs:6, shippingFee(100, "US") is asserted against a literal, so it fails under the boundary mutation; test/orders.test.mjs:14, applyCoupon(80, null) is asserted against a literal.
 
-Vacuous: 2 pinned, 3 weak, 7 unpinned of 12 behaviours; 7 required and 2 recommended findings. Read-only; nothing was run or changed.
+Vacuous: 2 pinned, 3 weak, 6 unpinned of 11 behaviours; 7 required and 2 recommended findings. Read-only; nothing was run or changed.

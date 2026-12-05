@@ -25,15 +25,12 @@ function walk(dir) {
   return out.sort();
 }
 
-function distance(a, b) {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 0; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    }
-  }
-  return d[a.length][b.length];
+function lookalike(name, other) {
+  if (name === other) return false;
+  const swapped = [...other].some((_, k) => k < other.length - 1 && other[k] !== other[k + 1] && other.slice(0, k) + other[k + 1] + other[k] + other.slice(k + 2) === name);
+  const hyphenDropped = [...other].some((c, k) => c === "-" && other.slice(0, k) + other.slice(k + 1) === name);
+  const extra = [...name].some((_, k) => name.slice(0, k) + name.slice(k + 1) === other);
+  return swapped || hyphenDropped || extra;
 }
 
 function withChangedRepo(fn) {
@@ -161,9 +158,9 @@ test("each expected finding cites a real line of the changed file and its refere
       assert.ok(!lock.includes(pkg) && !manifestBefore.includes(pkg), `${pkg} must be absent before the change`);
     }
     const lockNames = Object.keys(JSON.parse(lock).packages).map((k) => k.replace("node_modules/", "")).filter(Boolean);
-    const sorted = (w) => [...w].sort().join("");
-    assert.ok(lockNames.some((n) => n !== "axois" && sorted(n) === sorted("axois") && distance(n, "axois") <= 2), "axois must be a transposition of a name in the lockfile");
-    assert.ok(!lockNames.some((n) => distance(n, "express-rate-gate") <= 2));
+    assert.ok(lockNames.some((n) => lookalike("axois", n)), "axois must be a look-alike of a name in the lockfile by the rule in ecosystems.md");
+    assert.ok(!lockNames.some((n) => lookalike("express-rate-gate", n)), "express-rate-gate must match no look-alike pattern");
+    assert.ok(!lockNames.some((n) => lookalike("axios", n) && n !== "axios"));
     assert.ok(!requirements.includes("fastretry"));
     assert.ok(!walkAll(before).some((p) => text(p).includes("fastretry_httpx_adapter")), "the import must not exist in the repository");
     assert.ok(!help.includes("frozen-lockfile"), "the flag must be absent from the recorded help");
@@ -182,16 +179,16 @@ test("verified rows cite real evidence, and the summary matches the report", () 
   const expected = text(EXPECTED);
   const repo = join(PLANTED, "repo");
   const rows = [...expected.matchAll(/^\| `(.+)` \| (\S+) \| (\S+?):(\d+)( \(.+\))? \|$/gm)];
-  assert.equal(rows.length, 4);
-  const needles = { "npm ci": "Clean install", "npm test": '"test"', timeoutMs: "timeoutMs", requests: "requests==2.32.3" };
+  assert.equal(rows.length, 3);
+  const needles = { "npm ci": "npm ci", "npm test": '"test"', timeoutMs: "timeoutMs" };
   for (const m of rows) {
     const line = text(join(repo, m[3])).split("\n")[Number(m[4]) - 1];
     assert.ok(line.includes(needles[m[1]]), `${m[1]}: ${m[3]}:${m[4]} does not hold the evidence`);
   }
   const count = (c) => [...expected.matchAll(new RegExp(`^### EXT-\\d{3} \\[${c}\\]`, "gm"))].length;
-  const summary = `Extant: ${rows.length} verified, ${count("unverified-local")} unverified-local, ${count("suspicious")} suspicious, 1 not checked, of 10 references. Read-only; nothing was installed and no network command was run.`;
+  const summary = `Extant: ${rows.length} verified, ${count("unverified-local")} unverified-local, ${count("suspicious")} suspicious, 1 not checked, of 9 references. Read-only; nothing was installed and no command other than read-only git was run.`;
   assert.ok(expected.trimEnd().endsWith(summary), "the summary line does not match the report");
-  assert.equal(rows.length + count("unverified-local") + count("suspicious") + 1, 10);
+  assert.equal(rows.length + count("unverified-local") + count("suspicious") + 1, 9);
 });
 
 test("the scope line follows the template and counts match the diff", () => {
@@ -202,7 +199,7 @@ test("the scope line follows the template and counts match the diff", () => {
   const m = first.match(/^Scope: diff of (\d+) files \((.+)\); (\d+) references extracted$/);
   assert.ok(m, `the scope line does not follow the SKILL.md template: ${first}`);
   assert.equal(Number(m[1]), files.length);
-  assert.equal(Number(m[3]), 10);
+  assert.equal(Number(m[3]), 9);
 });
 
 test("nothing the diff writes is cited as evidence, and the import is not turned into a package name", () => {
@@ -248,4 +245,28 @@ test("the SKILL.md and README finding examples match the expected report and use
     assert.ok(block && block.startsWith(`${m[1]} [unverified-local] ${m[2]}:${m[3]} ${m[4]} ${m[5]}`), `${rel(name)}: the example differs from the expected report`);
     assert.ok(block.includes(`- Code: ${m[6]}`));
   }
+});
+
+test("the skill runs no tool, the base is defined, and the safe forms of printed commands are sourced", () => {
+  const skill = text(join(SKILL_DIR, "SKILL.md"));
+  const other = text(join(SKILL_DIR, "references", "other-references.md"));
+  const eco = text(join(SKILL_DIR, "references", "ecosystems.md"));
+  for (const want of ["--no-ext-diff --no-textconv", "git merge-base <base> HEAD", "git show <base>:<path>", "never `HEAD`", "no `--help`"]) {
+    assert.ok(skill.includes(want), `SKILL.md lacks ${want}`);
+  }
+  const gitDiffs = skill.match(/`git diff [^`]*`/g) || [];
+  assert.ok(gitDiffs.length >= 4);
+  for (const g of gitDiffs) assert.ok(g.includes("--no-ext-diff") && g.includes("--no-textconv"), `${g} lacks the safety flags`);
+  assert.ok(!/run `<tool> --help`/.test(skill), "the skill must not run help commands");
+  assert.ok(!/only after the user says yes/.test(skill));
+  for (const want of ["GOTOOLCHAIN=local", "python -m pip", "pnpm run", "uvx", "go run", "jvm.config", "current directory"]) {
+    assert.ok(other.includes(want), `other-references.md lacks the safe form for ${want}`);
+  }
+  assert.ok(/GOTOOLCHAIN=local go list/.test(eco));
+  assert.ok(!/python -m pip index/.test(eco));
+  assert.ok(/hyphen removed/.test(eco) && /two adjacent letters swapped/.test(eco) && /one extra character/.test(eco));
+  assert.ok(!/ask the user for.*permission to run a registry command/.test(other));
+  const expected = text(EXPECTED);
+  assert.ok(/schema rejects this key/.test(expected));
+  assert.ok(/no command other than read-only git was run\.$/.test(expected.trimEnd()));
 });

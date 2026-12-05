@@ -1,16 +1,17 @@
 # Ecosystems
 
-For each ecosystem: where a dependency is declared, what local evidence can show it exists, the read-only registry command to print for the user, and the signals that make an unverified name suspicious. The registry commands use the network. Print them, run one only after the user agrees to that exact command.
+For each ecosystem: where a dependency is declared, what evidence at the base can show it exists, the read-only registry command to print for the user, and the signals that make a package reference suspicious. The registry commands use the network. They are printed for the user to run, in the safe form given in `other-references.md`; this skill never runs them.
 
 Every entry gives the page and an exact quote as the page read on 2026-12-05. A rule without a quote is not in this file.
 
 ## Signals that apply everywhere
 
-A name that is unverified locally and also shows one of these is classified suspicious. Absence from the manifest and the lockfile is not a signal: it holds for every unverified name, and it is what makes the name unverified in the first place.
+A package reference that shows one of these is classified suspicious. Absence from the manifest and the lockfile is not a signal: it holds for every unverified name, and it is what makes the name unverified in the first place. The look-alike signal and a hand-edited lockfile apply to a verified name too.
 
-- A name close to a popular package, or to one the project already uses.
+- A look-alike name. The rule is exact and has three patterns only: the name is another name listed in the manifest or the lockfile at the base with one hyphen removed, with two adjacent letters swapped, or with one extra character added. No other closeness measure is used, and a popular package that the project does not list is not compared, because no list of popular packages is available offline. The check runs on every package reference, verified or not.
   Source: https://www.aikido.dev/blog/slopsquatting-ai-package-hallucination-attacks
   Quote: "Typosquatting is when an attacker registers a malicious package with a name close enough to a popular package that a user will typo their way into it."
+  Quote: "drop a hyphen, swap two letters, add an extra character"
 - A lockfile edited by hand instead of by the package manager.
   Source: https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html
   Quote: "Cargo.lock contains exact information about your dependencies. It is maintained by Cargo and should not be manually edited."
@@ -35,7 +36,7 @@ A name that is unverified locally and also shows one of these is classified susp
 - Signal: `npx <name>` fetches and runs a package.
   Source: https://docs.npmjs.com/cli/v11/commands/npm-exec
   Quote: "This command allows you to run an arbitrary command from an npm package (either one installed locally, or fetched remotely)"
-- Installed sources: `node_modules` of the project.
+- Installed sources: `node_modules` of the project, only for a name that the manifest or the lockfile at the base lists.
   Source: https://docs.npmjs.com/cli/v11/configuring-npm/folders
   Quote: "Local install (default): puts stuff in ./node_modules of the current package root."
 - Registry command (network, read-only): `npm view <pkg> name time repository`. Look for the first version-time pair (the publish date), a repository link that is the library's real home, and how many versions exist.
@@ -56,7 +57,7 @@ A name that is unverified locally and also shows one of these is classified susp
   Source: https://packaging.python.org/en/latest/discussions/distribution-package-vs-import-package/
   Quote: "PyPI and other package indices do not enforce any relationship between the name of a distribution package and the import packages it provides."
   Quote: "(A consequence of this is that you cannot blindly install the PyPI package foo if you see import foo; this may install an unintended, and potentially even malicious package.)"
-- Installed sources: the installed files of a package are listed in its `RECORD` file, in the environment's `site-packages`.
+- Installed sources: the installed files of a package are listed in its `RECORD` file, in the environment's `site-packages`, only for a name that the manifest or the lockfile at the base lists. Read these files; never run python to find them.
   Source: https://packaging.python.org/en/latest/specifications/recording-installed-packages/
   Quote: "The RECORD file holds the list of installed files."
   Source: https://docs.python.org/3/library/site.html
@@ -64,10 +65,9 @@ A name that is unverified locally and also shows one of these is classified susp
 - Signal: an extra package index. pip checks every location and takes the best match, so a public name can win over a private one.
   Source: https://pip.pypa.io/en/stable/cli/pip_install/
   Quote: "There is no priority in the locations that are searched. Rather they are all checked, and the "best" match for the requirements (in terms of version number - see the specification for details) is selected."
-- Registry command (network, read-only): `pip index versions <pkg>`. It lists the versions the index has. It does not show dates or the repository link; for those the user can open the package's page on the index.
+- Registry command (network, read-only, for the user to run with `pip` itself and not with `python -m pip`): `pip index versions <pkg>`. It lists the versions the index has. It does not show dates or the repository link; for those the user can open the package's page on the index.
   Source: https://pip.pypa.io/en/stable/cli/pip_index/
   Quote: "Inspect information available from package indexes."
-  Quote: "python -m pip index versions <package>"
 
 ## Go
 
@@ -78,7 +78,7 @@ A name that is unverified locally and also shows one of these is classified susp
 - An import path belongs to the module whose path is its prefix.
   Source: https://go.dev/ref/mod
   Quote: "A module path is the canonical name for a module, declared with the module directive in the module's go.mod file."
-- Registry command (network, read-only): `go list -m -versions <module>`.
+- Registry command (network, read-only, for the user to run from a folder outside the repository): `GOTOOLCHAIN=local go list -m -versions <module>`.
   Source: https://pkg.go.dev/cmd/go
   Quote: "The -versions flag causes list to set the Module's Versions field to a list of all known versions of that module, ordered according to semantic versioning, earliest to latest."
   Quote: "The -m flag causes list to list modules instead of packages."

@@ -1,18 +1,18 @@
-Scope: diff of 3 files (npm, Python, JSON config); 10 references extracted
+Scope: diff of 3 files (npm, Python, JSON config); 9 references extracted
 
 ### EXT-001 [suspicious] package.json:12 package axois
 - Code: `"axois": "^1.0.0",`
 - Reference: `"axois": "^1.0.0"` added to dependencies
 - Evidence checked: package.json and package-lock.json before the change (no entry), node_modules (absent)
-- Signals: `axios` with two letters swapped; package-lock.json lists `axios` at line 15 and package.json declares it
-- Check it yourself (read-only, uses the network, run only if you agree): `npm view axois name time repository`
+- Signals: `axios` with two adjacent letters swapped (the look-alike rule); package-lock.json lists `axios` at line 15 and package.json declares it
+- Check it yourself (read-only, uses the network, run it yourself from a folder outside the repository): `npm view axois name time repository`
 - Look for: a first-publish date that fits a library people use, a repository link that is the real home of the package, and whether `axios` was meant
 - Until checked: do not install
 
 ### EXT-002 [unverified-local] app.config.json:5 config-key retryBackoffMs
 - Code: `"retryBackoffMs": 250,`
 - Reference: key `retryBackoffMs` in app.config.json
-- Evidence checked: config/app.schema.json (keys port, logLevel, retries, timeoutMs; additionalProperties is false), and no code in the repository reads this key
+- Evidence checked: config/app.schema.json before the change (keys port, logLevel, retries, timeoutMs; additionalProperties is false, so the schema rejects this key), and no code in the repository reads it
 - Signals: none beyond absence; the schema has `retries`
 - Check it yourself: nothing to run. Either the schema is extended on purpose with code that reads the key, or the key is dropped.
 - Until checked: treat as ignored or rejected by the app
@@ -20,9 +20,9 @@ Scope: diff of 3 files (npm, Python, JSON config); 10 references extracted
 ### EXT-003 [unverified-local] package.json:8 cli --frozen-lockfile
 - Code: `"ci": "npm ci --frozen-lockfile && npm test"`
 - Reference: flag `--frozen-lockfile` of `npm ci`
-- Evidence checked: evidence/npm-ci-help.txt, the recorded output of `npm ci --help`, which was in the repository before the change (the flag is not listed)
+- Evidence checked: evidence/npm-ci-help.txt:6-12, the recorded options of `npm ci --help`, which was in the repository before the change (the flag is not among them)
 - Signals: `--frozen-lockfile` is a Yarn flag; npm does not reject a flag it does not define, so the script would run without it having any effect
-- Check it yourself: `npm ci --help` on the machine that runs CI, or drop the flag, because `npm ci` already fails on a lockfile mismatch
+- Check it yourself (prints help, run from a folder outside the repository): `npm ci --help` on the machine that runs CI, or drop the flag, because `npm ci` already fails on a lockfile mismatch
 - Until checked: do not rely on it
 
 ### EXT-004 [unverified-local] package.json:14 package express-rate-gate
@@ -30,7 +30,7 @@ Scope: diff of 3 files (npm, Python, JSON config); 10 references extracted
 - Reference: `"express-rate-gate": "^2.1.0"` added to dependencies
 - Evidence checked: package.json and package-lock.json before the change (no entry), node_modules (absent)
 - Signals: none beyond absence
-- Check it yourself (read-only, uses the network, run only if you agree): `npm view express-rate-gate name time repository`
+- Check it yourself (read-only, uses the network, run it yourself from a folder outside the repository): `npm view express-rate-gate name time repository`
 - Look for: a first-publish date that fits the claim, a repository link that is the library's real home, and a version list that matches ^2.1.0
 - Until checked: do not install
 
@@ -39,7 +39,7 @@ Scope: diff of 3 files (npm, Python, JSON config); 10 references extracted
 - Reference: module `fastretry_httpx_adapter`, symbol `retrying_session`
 - Evidence checked: requirements.txt (requests, PyYAML), the repository (no such module or file), site-packages (absent)
 - Signals: none beyond absence; an import name is not a package name, so the package that would provide it is unknown
-- Check it yourself (read-only, uses the network, run only if you agree): `pip index versions <package-name>`, where the package name comes from the documentation of whatever claims to provide this import, not from the import line
+- Check it yourself (read-only, uses the network, run it yourself from a folder outside the repository): `pip index versions <package-name>`, where the package name comes from the documentation of whatever claims to provide this import, not from the import line
 - Look for: that the package exists and provides this import package, a repository link, and who maintains it
 - Until checked: do not install a package because of this import line
 
@@ -47,12 +47,11 @@ Verified:
 
 | Reference | Kind | Evidence |
 |---|---|---|
-| `npm ci` | cli | evidence/npm-ci-help.txt:1 (recorded help, in the repository before the change) |
-| `npm test` | cli | package.json:7 (scripts.test) |
+| `npm ci` | cli | evidence/npm-ci-help.txt:4 (recorded help, in the repository before the change) |
+| `npm test` | cli | package.json:7 (scripts.test, as it was before the change) |
 | `timeoutMs` | config-key | config/app.schema.json:9 (schema, in the repository before the change) |
-| `requests` | package | requirements.txt:1 (requests==2.32.3) |
 
 Not checked:
-- src/report.py:14 api-symbol requests.Session: requests is declared but not installed here, so its sources cannot be read.
+- src/report.py:14 api-symbol requests.Session: requests is declared in requirements.txt but its sources are not installed here, so the symbol cannot be read.
 
-Extant: 4 verified, 4 unverified-local, 1 suspicious, 1 not checked, of 10 references. Read-only; nothing was installed and no network command was run.
+Extant: 3 verified, 4 unverified-local, 1 suspicious, 1 not checked, of 9 references. Read-only; nothing was installed and no command other than read-only git was run.

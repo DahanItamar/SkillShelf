@@ -33,8 +33,6 @@ Pattern names refer to `patterns.md`. Each entry says how the pattern is spelled
 - skipped (node:test): `test.skip()`, the `skip` option or the `skip()` method.
   Source: https://nodejs.org/api/test.html
   Quote: "Shorthand for skipping a test, same as test([name], { skip: true }[, fn])."
-- skipped (node:test, other forms): the `skip` option or the `skip()` method.
-  Source: https://nodejs.org/api/test.html
   Quote: "Individual tests can be skipped by passing the skip option to the test, or by calling the test context's skip() method as shown in the following example."
 - node:assert: `assert.ok(value)` accepts any truthy value; `assert.rejects(asyncFn[, error][, message])` and `assert.throws(fn[, error][, message])` check an expected failure.
   Source: https://nodejs.org/api/assert.html
@@ -70,6 +68,8 @@ Pattern names refer to `patterns.md`. Each entry says how the pattern is spelled
 - Not a swallowed-failure: a failed testify `assert` call still marks the test as failed and lets it continue; `require` stops it. A test that carries on after a failed `assert` is not a finding by itself.
   Source: https://pkg.go.dev/github.com/stretchr/testify/assert
   Quote: "All functions in this package return a bool value indicating whether the assertion has passed."
+  Source: https://github.com/stretchr/testify
+  Quote: "Every assert func takes the testing.T object as the first argument. This is how it writes the errors out through the normal go test capabilities."
   Source: https://pkg.go.dev/testing
   Quote: "Fail marks the function as having failed but continues execution."
   Source: https://pkg.go.dev/github.com/stretchr/testify/require
