@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "vacuous",
+  "displayName": "Vacuous",
+  "version": "0.1.0",
+  "description": "Can these tests fail? Reads a test suite in any language, maps each behaviour of the code under test to the tests that pin it, applies one named mental mutation per behaviour and cites the test that would fail or says none would. Findings VAC-001 and up, each with the minimal assertion that would make it fail. Read-only.",
+  "author": {
+    "name": "Itamar Dahan",
+    "url": "https://github.com/DahanItamar"
+  },
+  "homepage": "https://github.com/DahanItamar/SkillShelf/tree/main/plugins/vacuous",
+  "repository": "https://github.com/DahanItamar/SkillShelf",
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "test-quality",
+    "mutation-testing",
+    "review",
+    "ai-generated-code",
+    "code-review",
+    "assertions"
+  ]
+}

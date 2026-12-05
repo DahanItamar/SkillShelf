@@ -1,0 +1,58 @@
+Scope: diff examples/planted/change.diff (3 files: package.json, app.config.json, src/report.py; npm, Python and a JSON config; 10 references extracted)
+
+### EXT-001 [suspicious] package.json:12 package axois
+- Code: `"axois": "^1.0.0",`
+- Reference: `"axois": "^1.0.0"` added to dependencies
+- Evidence checked: package.json and package-lock.json before the change (no entry), node_modules (absent)
+- Signals: `axios` with two letters swapped; package-lock.json lists `axios` at line 15 and package.json declares it
+- Check it yourself (read-only, uses the network, run only if you agree): `npm view axois name time repository`
+- Look for: a first-publish date that fits a library people use, a repository link that is the real home of the package, and whether `axios` was meant
+- Until checked: do not install
+
+### EXT-002 [unverified-local] app.config.json:5 config key retryBackoffMs
+- Code: `"retryBackoffMs": 250,`
+- Reference: key `retryBackoffMs` in app.config.json
+- Evidence checked: config/app.schema.json (keys port, logLevel, retries, timeoutMs; additionalProperties is false), and no code in the repository reads this key
+- Signals: none beyond absence; the schema has `retries`
+- Check it yourself: nothing to run. Either the schema is extended on purpose with code that reads the key, or the key is dropped.
+- Until checked: treat as ignored or rejected by the app
+
+### EXT-003 [unverified-local] package.json:8 cli flag --frozen-lockfile on npm ci
+- Code: `"ci": "npm ci --frozen-lockfile && npm test"`
+- Reference: flag `--frozen-lockfile` of `npm ci`
+- Evidence checked: evidence/npm-ci-help.txt, the recorded output of `npm ci --help` (the flag is not listed)
+- Signals: `--frozen-lockfile` is a Yarn flag; npm does not reject a flag it does not define, so the script would run without it having any effect
+- Check it yourself: `npm ci --help` on the machine that runs CI, or drop the flag, because `npm ci` already fails on a lockfile mismatch
+- Until checked: do not rely on it
+
+### EXT-004 [unverified-local] package.json:14 package express-rate-gate
+- Code: `"express-rate-gate": "^2.1.0"`
+- Reference: `"express-rate-gate": "^2.1.0"` added to dependencies
+- Evidence checked: package.json and package-lock.json before the change (no entry), node_modules (absent)
+- Signals: none beyond absence
+- Check it yourself (read-only, uses the network, run only if you agree): `npm view express-rate-gate name time repository`
+- Look for: a first-publish date that fits the claim, a repository link that is the library's real home, and a version list that matches ^2.1.0
+- Until checked: do not install
+
+### EXT-005 [unverified-local] src/report.py:5 import fastretry_httpx_adapter
+- Code: `from fastretry_httpx_adapter import retrying_session`
+- Reference: module `fastretry_httpx_adapter`, symbol `retrying_session`
+- Evidence checked: requirements.txt (requests, PyYAML), the repository (no such module or file), site-packages (absent)
+- Signals: none beyond absence; an import name is not a package name, so the package that would provide it is unknown
+- Check it yourself (read-only, uses the network, run only if you agree): `pip index versions fastretry-httpx-adapter`, after finding which package claims to provide this import
+- Look for: that the package exists and provides this import package, a repository link, and who maintains it
+- Until checked: do not install a package because of this import line
+
+Verified:
+
+| Reference | Kind | Evidence |
+|---|---|---|
+| `npm ci` | cli | evidence/npm-ci-help.txt:1 |
+| `npm test` | cli | package.json:7 (scripts.test) |
+| `timeoutMs` | config-key | config/app.schema.json:9 |
+| `requests` | package | requirements.txt:1 (requests==2.32.3) |
+
+Not checked:
+- src/report.py:14 api-symbol requests.Session: requests is declared but not installed here, so its sources cannot be read.
+
+Extant: 4 verified, 4 unverified-local, 1 suspicious, 1 not checked, of 10 references. Read-only; nothing was installed and no network command was run.
