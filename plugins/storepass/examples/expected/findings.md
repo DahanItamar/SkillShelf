@@ -84,7 +84,7 @@ Each heading is `id  severity  file:line`. The `Anchor` text must appear on that
 ## Ask the owner
 - STP-004: do FBSDKCoreKit, FBSDKLoginKit, GoogleSignIn and OneSignal (`ios/Podfile.lock`) use data for tracking as Apple defines it? `NSPrivacyTracking` is false at `ios/Planted/PrivacyInfo.xcprivacy:6`.
 - STP-007: which storefronts is the app released in? The checkout link is a blocker outside the United States storefront on Apple and on Google Play.
-- STP-012: the app needs sign-in (`src/auth.ts:1`). Which demo account will the reviewer use, does it have an expired-subscription state to test, is the back end running during review?
+- STP-012: the app needs sign-in (`src/auth.ts:1`). Do the review notes carry demo credentials, extra accounts per role, authentication codes, an expired-subscription account and a running back end?
 - STP-018: `versionName` 2.0.0 with `versionCode` 1 and build number 1; the project has no history to show a reused value. What were the last uploaded build number and `versionCode`?
 
 ## Not reported

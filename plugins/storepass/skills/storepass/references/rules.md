@@ -86,7 +86,7 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 ### STP-012 Reviewer access
 - Read: auth code, route guards, onboarding, the review notes if given.
 - Raise the question when: parts of the app need sign-in, membership, a code, a location, hardware or a live back end.
-- Severity: none. Never a finding block, because credentials and notes live in the consoles. Always an "Ask the owner" line that cites the file:line of the sign-in gate and asks whether demo credentials, extra accounts, authentication codes and a running back end are in the review notes. Guideline 2.1(a); Google Play app access instructions.
+- Severity: none. Never a finding block, because credentials and notes live in the consoles. Always an "Ask the owner" line that cites the file:line of the sign-in gate and asks whether the review notes carry: demo credentials, extra accounts per role, authentication codes, an expired-subscription account when subscriptions exist, and a running back end. Guideline 2.1(a); Google Play app access instructions.
 - Fix: the reviewer notes draft in `templates.md`; use placeholders, never real credentials.
 
 ### STP-013 Minimum functionality, web wrapper

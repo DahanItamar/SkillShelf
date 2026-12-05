@@ -14,7 +14,7 @@
 
 ---
 
-Store review rejections usually come from a short list of causes that sit in files you already have: a missing or vague permission string, an undeclared API in the privacy manifest, a third-party login with no Sign in with Apple, no way to delete an account, a web checkout for digital goods, an Android target level that moved. `storepass` is one Agent Skill that reads the project, finds those, and tells you the guideline and the line.
+Many rejection causes sit in files you already have: a missing or vague permission string, an undeclared API in the privacy manifest, a third-party login with no Sign in with Apple, no way to delete an account, a web checkout for digital goods, an Android target level that moved. `storepass` is one Agent Skill that reads the project, finds those, and tells you the guideline and the line.
 
 It is plain Markdown. No dependencies, no build step, no hooks. Nothing runs at install.
 

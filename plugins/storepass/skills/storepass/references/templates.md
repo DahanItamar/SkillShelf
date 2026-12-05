@@ -15,7 +15,7 @@ Finding block:
 
 ```text
 ### STP-009  blocker  Guideline 4.8
-- Where: src/LoginScreen.tsx:14 (Google sign-in), :19 (Facebook sign-in); app.json:12 has no usesAppleSignIn
+- Where: src/LoginScreen.tsx:5 (Google sign-in), :9 (Facebook sign-in); app.json has no usesAppleSignIn
 - What: Both logins set up the primary account; no Sign in with Apple or other equivalent service is offered.
 - Source: sources.md#STP-009
 - Fix: add Sign in with Apple, or name the guideline exception that applies.

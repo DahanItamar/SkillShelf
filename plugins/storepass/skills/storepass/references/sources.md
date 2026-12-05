@@ -20,7 +20,7 @@ Guidelines: https://developer.apple.com/app-store/review/guidelines/
 - https://developer.apple.com/help/app-review/guideline-reference/5-1-1-purpose-strings : "A purpose string that only restates the name of the resource, or promises a general benefit without saying what your app actually does, doesn't meet the requirement."
 - Same page, insufficient examples: "To use location." and "Your data will be used to provide a better experience." Clear example: "The app uses location data to determine the recommended route to your destination and provide turn-by-turn directions."
 - Same page: "Write a separate purpose string for every protected resource your app requests." and "Yes. If your app supports localizations for a global audience, you must provide localized purpose strings."
-- How it fails in practice: https://developer.apple.com/forums/thread/113646 (title "App Store Rejection: Camera Access Message (Guideline 5.1.1 - Legal - Privacy - Data Collection and Storage)"); Apple's wording as quoted by the poster: "to specify why the app is requesting access to the user's camera". The poster reports several fairly long camera strings rejected and a short one approved, so the thread does not show a length rule.
+- How it fails in practice: https://developer.apple.com/forums/thread/113646 (title "App Store Rejection: Camera Access Message (Guideline 5.1.1 - Legal - Privacy - Data Collection and Storage)"); Apple's wording as quoted by the poster: "to specify why the app is requesting access to the user's camera". Several posters list strings that were rejected and others approved, outcomes were inconsistent, and the thread shows no length rule.
 
 ### STP-003 Required reason API used, not declared in the privacy manifest
 - https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api : "Starting May 1, 2024, apps that don't describe their use of required reason API in their privacy manifest file aren't accepted by App Store Connect."
@@ -160,7 +160,7 @@ Guidelines: https://developer.apple.com/app-store/review/guidelines/
 - Google Data safety page: "Ensure that you've added a privacy policy; this is required to complete the Data safety form and have your data safety information shown to users."
 - What the policy must say is not checked here.
 
-### Reviewer notes (output section 3)
+### Reviewer notes (output section 4)
 - Guideline 2.3.1(a): "All new features, functionality, and product changes must be described with specificity in the Notes for Review section of App Store Connect (generic descriptions will be rejected) and accessible for review."
 - Guideline 2.1(b): "If any configured in-app purchase items cannot be found or reviewed in your app, explain the reason in your review notes."
 - Complete-review page: "If your app has multiple account types, such as administrative and general user accounts, use the Notes field to add additional credentials for each type."
