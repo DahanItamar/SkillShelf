@@ -13,7 +13,7 @@ All paths below are relative to this skill folder. Not for: how screens look, lo
 
 ### 1. Get the first value
 - The first value is the moment the owner names, for example "they create a first project". If the request does not state it, ask once, using the wording in `references/templates.md`, and wait.
-- If no answer can be had, name the nearest moment the code shows, print it as assumed, and put every finding that depends on it under "Ask the owner" instead of raising it. The rules that depend on it are listed in `references/rules.md`; the rest are raised as usual.
+- If no answer can be had, name the nearest moment the code shows, print it as assumed, and for every rule that depends on it print the Ask line only, with no finding. The rules that depend on it are listed in `references/rules.md`; the rest are raised as usual.
 
 ### 2. Find the path
 - Find the stack from files, not from what the user says: router configuration, route or page folders, middleware, navigation stacks, `package.json`, native project folders.
@@ -29,7 +29,8 @@ Read `references/rules.md`. It holds the 19 rules (DRP-001 to DRP-019): where ea
 
 ### 5. Read and check
 - Search the whole project for the shapes in each rule, then read each hit and its caller in full before reporting. A search hit is a candidate, never a finding.
-- A finding needs file:line evidence from this project. If the answer lives in the owner's head (whether a field is truly needed, whether the first value needs an identity, whether a permission is core), write an "Ask the owner" line with the exact question and raise no finding that depends on it.
+- A finding needs file:line evidence from this project. Only the rules with an `Ask:` line in `references/rules.md` print an "Ask the owner" line (DRP-001, 002, 003, 011, 012, 013, 014, 018). When the code shows such a rule's condition, raise the finding and print its Ask line as well; when the code cannot show it (the first value is not confirmed, or the answer lives on a server or in the owner's head), print the Ask line only and raise no finding. A rule without an `Ask:` line never prints one.
+- Name the platform in the scope line (web, ios, android or mobile). Quote only a `references/sources.md` line whose `reach` tag covers it. When no line for a rule, or for part of a rule, covers the platform, list that rule or part under "Not reported" as `not checked on <platform>`.
 - Severity is exactly the word in the rule. Do not raise a rule because the project looks unfinished.
 - Do not judge look, copy or tone. Do not recommend a redesign: each fix is the smallest change to the code that removes the cause.
 

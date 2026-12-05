@@ -67,6 +67,47 @@ function expectedBlocks(exp) {
   });
 }
 
+const TAGS = ["web", "ios", "android", "mobile", "any"];
+const COVERS = {
+  web: ["web", "any"],
+  ios: ["ios", "mobile", "any"],
+  android: ["android", "mobile", "any"],
+  mobile: ["ios", "android", "mobile", "any"],
+};
+const SOURCE_LINE = /^- (https:\/\/\S+) \| (?:feed (https:\/\/\S+) \| )?reach ([a-z]+(?:, [a-z]+)*) \| fetched (\d{4}-\d{2}-\d{2}) \| "(.+)"$/;
+
+function sourceLines(id) {
+  const src = sections(text(join(REFS, "sources.md")));
+  return src.get(id).lines.filter((l) => l.startsWith("- https")).map((l) => {
+    const m = l.match(SOURCE_LINE);
+    assert.ok(m, `${id}: bad source line: ${l.slice(0, 80)}`);
+    return { url: m[1], reach: m[3].split(", "), quote: m[5] };
+  });
+}
+
+function platformOf(exp) {
+  const m = exp.match(/^Platform: (web|ios|android|mobile)\.$/m);
+  assert.ok(m, "Platform line missing");
+  return m[1];
+}
+
+function askRules() {
+  const out = [];
+  for (const [id, { lines }] of sections(text(join(REFS, "rules.md")))) if (lines.some((l) => l.startsWith("- Ask: "))) out.push(id);
+  return out;
+}
+
+function evidenceSpec(id) {
+  const lines = sections(text(join(REFS, "rules.md"))).get(id).lines;
+  const m = lines.join("\n").match(/^- Evidence lines: (.+)$/m);
+  assert.ok(m, `${id}: Evidence lines entry missing`);
+  const names = m[1].split("; ").map((n) => n.trim());
+  return {
+    min: names.filter((n) => !n.endsWith("?")).length,
+    max: names.some((n) => n.endsWith("+")) ? Infinity : names.length,
+  };
+}
+
 const PAIR = /`([^`\s:]+):(\d+)` \(`([^`]+)`\)/g;
 
 function lineOf(file, n) {
@@ -122,7 +163,7 @@ test("every rule has applies, read, fails-when, a severity of required or recomm
   assert.ok(header.includes("**required**") && header.includes("**recommended**"));
 });
 
-test("every source line has an official URL, a fetch date and a quote; Apple lines name the content feed", () => {
+test("every source line has an official URL, a reach tag, a fetch date and a quote; Apple lines name the content feed", () => {
   const src = text(join(REFS, "sources.md"));
   assert.match(src, /All fetched 2026-12-05\./);
   const sources = sections(src);
@@ -132,9 +173,10 @@ test("every source line has an official URL, a fetch date and a quote; Apple lin
     assert.ok(bullets.length >= 1, `${id}: no source line`);
     for (const b of bullets) {
       total += 1;
-      const m = b.match(/^- (https:\/\/\S+) \| (?:feed (https:\/\/\S+) \| )?fetched (\d{4}-\d{2}-\d{2}) \| "(.+)"$/);
+      const m = b.match(SOURCE_LINE);
       assert.ok(m, `${id}: bad source line: ${b.slice(0, 80)}`);
-      const [, url, feed, date, quote] = m;
+      const [, url, feed, reach, date, quote] = m;
+      for (const t of reach.split(", ")) assert.ok(TAGS.includes(t), `${id}: unknown reach tag ${t}`);
       assert.ok(HOSTS.includes(new URL(url).host), `${id}: host not allowed: ${url}`);
       assert.equal(date, "2026-12-05");
       assert.ok(quote.length >= 12, `${id}: quote too short`);
@@ -149,6 +191,8 @@ test("every source line has an official URL, a fetch date and a quote; Apple lin
   assert.ok(total >= IDS.length);
   assert.ok(!/\bverify\b|\bUNVERIFIED\b|\bTODO\b/i.test(src.split("## Looked for and dropped")[0]), "sources must not carry unconfirmed rules");
   assert.ok(src.includes("## Looked for and dropped"));
+  assert.match(src, /reach (web|ios|android|mobile|any)/);
+  for (const id of IDS) assert.ok(sourceLines(id).length >= 1, `${id}: no source line`);
 });
 
 test("expected findings: ids exist, severity matches the rule, anchors sit on their lines, order is required first then by id", () => {
@@ -171,9 +215,12 @@ test("expected findings: ids exist, severity matches the rule, anchors sit on th
     assert.ok(pairs.length >= 1, `${b.id}: no evidence pairs`);
     assert.equal(`${pairs[0][1]}:${pairs[0][2]}`, `${b.file}:${b.line}`, `${b.id}: first evidence is not the heading`);
     assert.equal(pairs[0][3], anchor, `${b.id}: first evidence anchor differs from Anchor`);
-    const keys = pairs.map((x) => [x[1], Number(x[2])]);
-    const sorted = [...keys].sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]));
-    assert.deepEqual(keys, sorted, `${b.id}: evidence is not sorted by file path then line`);
+    const evLine = b.body.split("\n").find((l) => l.startsWith("- Evidence: "));
+    assert.ok(evLine, `${b.id}: evidence line`);
+    const evPairs = [...evLine.matchAll(PAIR)];
+    const spec = evidenceSpec(b.id);
+    assert.ok(evPairs.length >= spec.min && evPairs.length <= spec.max, `${b.id}: ${evPairs.length} evidence lines, the rule allows ${spec.min} to ${spec.max}`);
+    assert.equal(`${evPairs[0][1]}:${evPairs[0][2]}`, `${b.file}:${b.line}`, `${b.id}: first evidence is not the heading`);
     assert.ok(b.body.includes(`- Source: sources.md#${b.id}\n`), `${b.id}: source line`);
     assert.match(b.body, /^- Fix: /m, `${b.id}: fix`);
     assert.match(b.body, /^- Why: /m, `${b.id}: why`);
@@ -192,13 +239,49 @@ test("every file:line citation in the expected report holds its quoted code", ()
   }
 });
 
-test("each finding's quote is copied from that rule's entry in sources.md", () => {
-  const sources = sections(text(join(REFS, "sources.md")));
-  for (const b of expectedBlocks(text(EXPECTED))) {
+test("each finding's quote is copied from a source line of its rule whose reach covers the report's platform", () => {
+  const exp = text(EXPECTED);
+  const platform = platformOf(exp);
+  const covers = COVERS[platform];
+  for (const b of expectedBlocks(exp)) {
     const q = b.body.match(/Quote: "([^"\n]+(?:"[^"\n]*)*)"\n/)?.[1] ?? b.body.match(/Quote: "(.+)"$/m)?.[1];
     assert.ok(q, `${b.id}: quote missing`);
-    assert.ok(sources.get(b.id).lines.join("\n").includes(q), `${b.id}: quote not in its sources entry: ${q}`);
+    const lines = sourceLines(b.id);
+    const hit = lines.filter((l) => l.quote.includes(q));
+    assert.ok(hit.length >= 1, `${b.id}: quote not in its sources entry: ${q}`);
+    assert.ok(hit.some((l) => l.reach.some((t) => covers.includes(t))), `${b.id}: quote is from a source that does not reach ${platform}: ${q}`);
   }
+  const notReported = exp.split("## Not reported")[1];
+  for (const id of IDS) {
+    const covered = sourceLines(id).some((l) => l.reach.some((t) => covers.includes(t)));
+    if (!covered) {
+      assert.ok(!expectedBlocks(exp).some((b) => b.id === id), `${id}: reported with no source that reaches ${platform}`);
+      assert.ok(new RegExp(`${id}[^\\n]*not checked on ${platform}`).test(notReported), `${id}: must be listed as not checked on ${platform}`);
+    }
+  }
+  assert.ok(/DRP-014 theme step[^\n]*not checked on web/.test(notReported), "DRP-014 theme step must be not checked on web");
+  assert.ok(/DRP-016 refresh[^\n]*not checked on web/.test(notReported), "DRP-016 refresh must be not checked on web");
+  assert.ok(!/theme/.test(expectedBlocks(exp).find((b) => b.id === "DRP-014").body.split("\n").find((l) => l.startsWith("- Why: ")).split(" Reach: ")[0]), "DRP-014 Why must not cover the theme step on web");
+  assert.ok(!/refresh/.test(expectedBlocks(exp).find((b) => b.id === "DRP-016").body.split("\n").find((l) => l.startsWith("- Why: ")).split(" Reach: ")[0]), "DRP-016 Why must not cover refresh on web");
+});
+
+test("web quotes the rules rely on come from web-reaching source lines", () => {
+  const web = (id, q) => assert.ok(sourceLines(id).some((l) => l.quote.includes(q) && l.reach.includes("web")), `${id}: web line missing for ${q}`);
+  web("DRP-001", "Wherever possible you should avoid gating features behind login.");
+  web("DRP-012", "Never ask on page load or without user interaction");
+  web("DRP-013", "Users want to start using the product right away.");
+  web("DRP-014", "Collect additional user data (such as name and address) only when you need to, and when the user sees a clear benefit from providing that data.");
+  web("DRP-016", "Although browsers have a back button, some sites break when you use it");
+  web("DRP-018", "never show a popup before users can glean value from your website or application");
+  for (const id of IDS) assert.ok(sourceLines(id).some((l) => l.reach.some((t) => COVERS.web.includes(t))), `${id}: no web-reaching source`);
+});
+
+test("platform rule is written in rules.md, templates.md and SKILL.md", () => {
+  assert.ok(text(join(REFS, "rules.md")).includes("A finding quotes only a source line whose reach covers the project's platform."));
+  assert.ok(text(join(REFS, "templates.md")).includes("The quote must come from a source line whose `reach` covers the project's platform."));
+  assert.ok(text(join(SKILL_DIR, "SKILL.md")).includes("Quote only a `references/sources.md` line whose `reach` tag covers it."));
+  assert.ok(text(EXPECTED).includes("Every quote comes from a source line whose reach covers the platform above."));
+  assert.ok(text(join(REFS, "templates.md")).includes("`Platform: <web, ios, android or mobile>`"));
 });
 
 test("path map: counts, gates and required fields agree with the rows, the summary and the planted code", () => {
@@ -234,11 +317,16 @@ test("path map: counts, gates and required fields agree with the rows, the summa
   const ask = exp.split("## Ask the owner")[1].split("## Not reported")[0].split("\n").filter((l) => l.startsWith("- "));
   assert.equal(Number(summary[3]), ask.length);
   const rules = sections(text(join(REFS, "rules.md")));
+  const askIds = [];
   for (const l of ask) {
     const id = l.match(/^- (DRP-\d{3}): /)?.[1];
     assert.ok(id && rules.has(id), `ask line without a rule id: ${l}`);
     assert.match(rules.get(id).lines.join("\n"), /^- Ask: /m, `${id}: rule has no Ask line`);
+    askIds.push(id);
   }
+  assert.deepEqual(askIds, [...askIds].sort(), "Ask lines run by id");
+  assert.deepEqual(askIds, askRules(), "every rule with an Ask line prints it here, since each one has a finding or cannot be read from the code");
+  assert.equal(Number(summary[3]), 8);
   const code = (f) => text(join(PLANTED, "src", f));
   const requiredAttrs = (code("pages/SignUp.tsx").match(/\brequired\b/g) ?? []).length + (code("pages/Setup.tsx").match(/\brequired\b/g) ?? []).length;
   assert.equal(requiredAttrs, fields, "required attributes in SignUp and Setup differ from the path map");
@@ -333,7 +421,7 @@ test("README, skill and templates state the same boundaries, counts, gates and e
   const tplBlock = templates.split("### Finding block")[1].split("```text\n")[1].split("```")[0].trim();
   assert.equal(tplBlock, `### ${block}`);
   assert.ok(readme.includes("19 findings on 7 steps, 11 required fields and 7 gates"));
-  assert.ok(readme.includes("Five questions only the owner can answer"));
+  assert.ok(readme.includes("Eight questions only the owner can answer"));
 });
 
 test("claims that carry a quote in sources.md are the ones the rules rely on", () => {
@@ -362,13 +450,14 @@ test("rules with a Reach line: the expected report copies it, README counts them
     const m = lines.join("\n").match(/^- Reach: (.+)$/m);
     if (m) reach.set(id, m[1]);
   }
-  assert.deepEqual([...reach.keys()], ["DRP-002", "DRP-012", "DRP-013", "DRP-014", "DRP-016", "DRP-017", "DRP-018"]);
+  assert.deepEqual([...reach.keys()], ["DRP-001", "DRP-002", "DRP-012", "DRP-013", "DRP-014", "DRP-016", "DRP-017", "DRP-018"]);
   for (const b of expectedBlocks(text(EXPECTED))) {
     if (reach.has(b.id)) assert.ok(b.body.includes(`Reach: ${reach.get(b.id)} Quote: "`), `${b.id}: Reach not copied before the quote`);
     else assert.ok(!/Reach: /.test(b.body), `${b.id}: Reach on a rule without one`);
   }
-  assert.ok(text(join(ROOT, "README.md")).includes("Seven rules carry a `Reach:` line"));
-  assert.match(reach.get("DRP-016"), /Android design guidance only/);
+  assert.ok(text(join(ROOT, "README.md")).includes("Eight rules carry a `Reach:` line"));
+  assert.match(reach.get("DRP-016"), /GOV\.UK back link page covers losing progress when a web user goes back/);
+  assert.match(reach.get("DRP-016"), /No fetched page covers a refresh on the web/);
   assert.match(reach.get("DRP-017"), /does not cover redirects made by client-side router code/);
   assert.match(reach.get("DRP-002"), /government teams that build online services/);
   assert.match(reach.get("DRP-014"), /mobile apps/);
@@ -379,7 +468,8 @@ test("rules with a Reach line: the expected report copies it, README counts them
   assert.ok(body("DRP-012").includes("Never ask on page load or without user interaction"));
   assert.ok(body("DRP-017").includes("The 3xx (Redirection) class of status code"));
   assert.ok(body("DRP-018").includes("never show a popup before users can glean value"));
-  for (const l of src.get("DRP-016").lines.filter((x) => x.startsWith("- https"))) assert.ok(l.startsWith("- https://developer.android.com/"), "DRP-016 rests on Android pages only");
+  assert.ok(body("DRP-016").includes("https://design-system.service.gov.uk/components/back-link/"), "DRP-016 rests on the GOV.UK back link page on the web");
+  assert.ok(!/no such page|no web page/i.test(text(join(REFS, "sources.md"))), "sources.md must not claim that no such page exists");
   assert.ok(!/pixiv/.test(text(join(REFS, "sources.md")).split("## Looked for and dropped")[0]), "an unused case study is cited");
   assert.ok(!/baymard/.test(body("DRP-003")), "DRP-003 cites a source its text does not use");
   const rulesText = text(join(REFS, "rules.md"));
@@ -401,7 +491,8 @@ test("the rules that depend on the first value are exactly the ones whose text n
 test("templates define the heading line and the first-value row, and agree with the expected report", () => {
   const templates = text(join(REFS, "templates.md"));
   assert.ok(templates.includes("The heading carries the first evidence line, and `Anchor` is that line's quoted code."));
-  assert.ok(templates.includes("Sort the evidence by file path"));
+  assert.ok(templates.includes("in the order the rule's `Evidence lines` entry in `rules.md` names"));
+  assert.ok(!/Sort the evidence by file path/.test(templates));
   assert.ok(templates.includes("The last row is always the first-value action, with its own row even when it happens on the first screen the user reaches"));
   const { rows } = pathMap(text(EXPECTED));
   assert.equal(rows[rows.length - 1][4], "-");
@@ -443,4 +534,36 @@ test("README and skill agree on the first value and the store-review boundary", 
   assert.ok(readme.includes("app store submission checks") && skill.includes("app store submission checks"));
   assert.ok(/NIST/.test(skill) && /React/.test(skill));
   assert.ok(skill.includes("print it as assumed"));
+});
+
+test("the Ask rule is stated the same way in rules, templates, SKILL and the report", () => {
+  const rulesText = text(join(REFS, "rules.md"));
+  const asks = askRules();
+  assert.deepEqual(asks, ["DRP-001", "DRP-002", "DRP-003", "DRP-011", "DRP-012", "DRP-013", "DRP-014", "DRP-018"]);
+  const listed = rulesText.match(/Eight rules have an `Ask:` line: ([^.]+)\./)[1].split(", ").map((x) => x.trim());
+  assert.deepEqual(listed, asks);
+  assert.ok(rulesText.includes("raise the finding and also print the rule's Ask line"));
+  assert.ok(rulesText.includes("print the Ask line only and raise no finding"));
+  assert.ok(rulesText.includes("A rule without an `Ask:` line never produces an Ask line."));
+  const dependents = rulesText.match(/Rules that depend on the first value[^:]*: ([^.]+)\./)[1].split(", ").map((x) => x.trim());
+  for (const d of dependents) assert.ok(asks.includes(d), `${d} depends on the first value but has no Ask line`);
+  assert.ok(!/raises no finding until it is answered/.test(text(join(REFS, "templates.md"))));
+  assert.ok(text(join(REFS, "templates.md")).includes("raise the finding and print the Ask line too"));
+  assert.ok(text(join(REFS, "templates.md")).includes("print the Ask line only"));
+  assert.ok(text(join(SKILL_DIR, "SKILL.md")).includes("raise the finding and print its Ask line as well"));
+  assert.ok(text(join(SKILL_DIR, "SKILL.md")).includes("print the Ask line only and raise no finding"));
+  assert.ok(!/raise no finding that depends on it/.test(text(join(SKILL_DIR, "SKILL.md"))));
+  for (const id of asks) {
+    const body = sections(rulesText).get(id).lines.join("\n");
+    assert.ok(/^- Ask: ".+"/m.test(body), `${id}: Ask line is a quoted question`);
+  }
+});
+
+test("DRP-013 says what the path is, and the report's Why says the same", () => {
+  const rulesText = text(join(REFS, "rules.md"));
+  const body = sections(rulesText).get("DRP-013").lines.join("\n");
+  assert.ok(body.includes("the path the app's own links and redirects lead a new user through"));
+  const block = expectedBlocks(text(EXPECTED)).find((b) => b.id === "DRP-013").body;
+  assert.ok(block.includes("the path the app's own links lead a new user through"));
+  assert.ok(block.includes("VerifyEmail.tsx:15"));
 });

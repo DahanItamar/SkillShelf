@@ -4,8 +4,9 @@ Written by hand from reading the planted files. It is not a recorded model run. 
 
 Scope: web, React with react-router (Tidyboard, a task board) - 11 files read.
 First value (given by the owner): a user creates their first task.
+Platform: web.
 
-Each heading is `id  severity  file:line`. The `Anchor` text must appear on that line, and so must every `file:line` followed by its anchor in brackets.
+Each heading is `id  severity  file:line`. The `Anchor` text must appear on that line, and so must every `file:line` followed by its anchor in brackets. Evidence is listed in the order the rule's `Evidence lines` names, and the heading is the first. Every quote comes from a source line whose reach covers the platform above.
 
 ## Path map
 
@@ -54,8 +55,8 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 ### DRP-001  recommended  src/Gate.tsx:6
 - Anchor: `<Navigate to="/login" replace />`
 - Source: sources.md#DRP-001
-- Evidence: `src/Gate.tsx:6` (`<Navigate to="/login" replace />`), `src/pages/Board.tsx:6` (`localStorage.getItem(KEY)`), `src/pages/Landing.tsx:8` (`<Link to="/signup">`)
-- Why: the board is behind sign-in and the landing page offers only an account or sign-in, yet tasks are kept in the browser's own storage, so nothing about the first task needs an identity. Quote: "People often abandon apps when they're forced to sign in before they can do anything useful."
+- Evidence: `src/Gate.tsx:6` (`<Navigate to="/login" replace />`), `src/pages/Landing.tsx:8` (`<Link to="/signup">`), `src/pages/Board.tsx:6` (`localStorage.getItem(KEY)`)
+- Why: the board is behind sign-in and the landing page offers only an account or sign-in, yet tasks are kept in the browser's own storage, so nothing about the first task needs an identity. Reach: web.dev and the Nielsen Norman Group pages speak of sites and apps in general, Apple's page of apps and games, and Baymard's figure of online checkout. Quote: "Wherever possible you should avoid gating features behind login."
 - Fix: render `Board` for a signed-out visitor and ask for an account on the first action that needs one, such as syncing.
 
 ### DRP-002  recommended  src/Gate.tsx:7
@@ -111,27 +112,27 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - Anchor: `Notification.requestPermission()`
 - Source: sources.md#DRP-012
 - Evidence: `src/pages/Board.tsx:11` (`Notification.requestPermission()`), `src/pages/Board.tsx:12` (`navigator.geolocation.getCurrentPosition`)
-- Why: two permission requests run the moment the first screen mounts, before the user has done anything that uses notifications or location. Reach: web (web.dev), iOS (Apple), Android (Android and Nielsen Norman Group pages on mobile apps). Quote: "Avoid requesting permission at launch unless the data or resource is required for your app to function."
+- Why: two permission requests run the moment the first screen mounts, before the user has done anything that uses notifications or location. Reach: web (web.dev), iOS (Apple), Android (Android and Nielsen Norman Group pages on mobile apps). Quote: "Never ask on page load or without user interaction"
 - Fix: delete both calls from the mount effect and call each from the handler of the feature that needs it, with a short reason shown first.
 
 ### DRP-013  recommended  src/pages/Welcome.tsx:4
 - Anchor: `const slides = [`
 - Source: sources.md#DRP-013
-- Evidence: `src/pages/Welcome.tsx:4` (`const slides = [`), `src/pages/Welcome.tsx:21` (`{last ? "Done" : "Next"}`)
-- Why: the tour has 6 slides on the only path to the board and its one button is Next or Done, with no way to skip. Reach: the Nielsen Norman Group tutorials page speaks of apps and products in general; its onboarding page and the Apple and Android pages speak of mobile apps. No fetched page speaks only of web sites. Quote: "ensure there's a highly visible Skip option"
+- Evidence: `src/pages/Welcome.tsx:4` (`const slides = [`), `src/pages/Welcome.tsx:21` (`{last ? "Done" : "Next"}`), `src/pages/VerifyEmail.tsx:15` (`navigate("/welcome")`)
+- Why: the tour has 6 slides on the path the app's own links lead a new user through (the confirmation page links to it and it leads on to setup), and its one button is Next or Done, with no way to skip. Reach: the Nielsen Norman Group tutorials page speaks of apps and products in general; its onboarding page and the Apple and Android pages speak of mobile apps. No fetched page speaks only of web sites. Quote: "Users want to start using the product right away."
 - Fix: add a skip button that calls `navigate("/setup")` on every slide, or remove the route and show tips inside the board.
 
-### DRP-014  recommended  src/pages/Setup.tsx:23
-- Anchor: `<select required value={role}`
+### DRP-014  recommended  src/Gate.tsx:8
+- Anchor: `session.profileDone`
 - Source: sources.md#DRP-014
-- Evidence: `src/pages/Setup.tsx:23` (`<select required value={role}`), `src/pages/Setup.tsx:30` (`<select required value={teamSize}`), `src/pages/Setup.tsx:37` (`<select required value={theme}`), `src/pages/Setup.tsx:43` (`disabled={[!role, !teamSize, !theme][step]}`)
-- Why: role, team size and colour theme are each required before the board, because the button stays disabled until each is chosen, and the board reads none of them. Reach: the Apple and Nielsen Norman Group onboarding pages speak of mobile apps; one Nielsen Norman Group sentence about starting to use the product right away is general. No fetched page speaks only of web sites. Quote: "Postpone nonessential setup flows or customization steps."
-- Fix: skip the setup route in the gate, apply a default theme, and move the three questions to settings.
+- Evidence: `src/Gate.tsx:8` (`session.profileDone`), `src/pages/Setup.tsx:23` (`<select required value={role}`), `src/pages/Setup.tsx:30` (`<select required value={teamSize}`), `src/pages/Setup.tsx:43` (`disabled={[!role, !teamSize, !theme][step]}`)
+- Why: the gate sends every new user to setup, and role and team size are each required before the board because the button stays disabled until each is chosen; the board reads neither. Reach: web.dev covers asking for user data at sign-up only when needed; the Apple and Nielsen Norman Group onboarding pages speak of mobile apps and cover customization and theme steps. Quote: "Collect additional user data (such as name and address) only when you need to, and when the user sees a clear benefit from providing that data."
+- Fix: drop the `profileDone` redirect from the gate and move the two questions to settings.
 
-### DRP-015  recommended  src/pages/Board.tsx:14
-- Anchor: `event.key === "n"`
+### DRP-015  recommended  src/pages/Board.tsx:36
+- Anchor: `No tasks yet.`
 - Source: sources.md#DRP-015
-- Evidence: `src/pages/Board.tsx:14` (`event.key === "n"`), `src/pages/Board.tsx:36` (`No tasks yet.`)
+- Evidence: `src/pages/Board.tsx:36` (`No tasks yet.`), `src/pages/Board.tsx:14` (`event.key === "n"`)
 - Why: the first screen says there are no tasks and offers nothing to click; the only way to add one is the n key, which the screen never mentions. Quote: "Do not default to totally empty states."
 - Fix: in the empty branch render a button that calls `setComposing(true)`, labelled "Add your first task".
 
@@ -139,14 +140,14 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - Anchor: `useState(0)`
 - Source: sources.md#DRP-016
 - Evidence: `src/pages/Setup.tsx:7` (`useState(0)`), `src/pages/SignUp.tsx:9` (`useState({`)
-- Why: the setup step and the sign-up answers live only in component state, so a refresh or the back button returns the user to empty fields. Reach: Android design guidance only. No fetched page covers web forms. Quote: "If a user accidentally backs out of an extensive form, requiring them to re-enter exhaustive information can lead to high abandonment rates."
+- Why: the setup step and the sign-up answers live only in component state, so going back from either page and returning leaves empty fields. Reach: the GOV.UK back link page covers losing progress when a web user goes back; Android design guidance covers extensive forms and checkpoints on Android. No fetched page covers a refresh on the web. Quote: "Although browsers have a back button, some sites break when you use it - so many users avoid it, instead of losing their progress in a service."
 - Fix: write the step and answers to `sessionStorage` on each change and read them back in the initial state.
 
 ### DRP-018  recommended  src/pages/Board.tsx:31
 - Anchor: `Rate us five stars.`
 - Source: sources.md#DRP-018
 - Evidence: `src/pages/Board.tsx:31` (`Rate us five stars.`)
-- Why: a rating request opens over the first screen before any task exists. Reach: the Nielsen Norman Group page speaks of popups on websites and applications; the Apple page speaks of ratings and purchases in apps and games. Quote: "Prefer letting people experience your app or game before prompting them for ratings or purchases."
+- Why: a rating request opens over the first screen before any task exists. Reach: the Nielsen Norman Group page speaks of popups on websites and applications; the Apple page speaks of ratings and purchases in apps and games. Quote: "never show a popup before users can glean value from your website or application"
 - Fix: start `rate` as false and set it to true after the first task is added.
 
 ### DRP-019  recommended  src/pages/Login.tsx:30
@@ -161,8 +162,11 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - DRP-001: Does the first task need to know who the user is?
 - DRP-002: Is any feature reachable only by email, so that an unconfirmed address would expose another person's information?
 - DRP-003: Which of username, phone, company and date of birth does the product use before the first task?
+- DRP-011: Is there a reason sign-up cannot offer the Google option that sign-in offers?
 - DRP-012: Does creating the first task need notifications or location?
-- DRP-014: Which of role, team size and colour theme does the board need before the first task?
+- DRP-013: Does creating the first task need anything the tour teaches?
+- DRP-014: Which of role and team size does the board need before the first task?
+- DRP-018: Must the user rate before the first task?
 
 ## Not reported
 
@@ -170,5 +174,7 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - DRP-006 on `src/pages/Login.tsx:28` (`type="email"`): the sign-in email input has the right type.
 - DRP-007 on the sign-in form: no handler cancels paste there.
 - DRP-004 on the sign-in form: it asks for each value once.
+- DRP-014 theme step on `src/pages/Setup.tsx:37` (`<select required value={theme}`): not checked on web, because only mobile pages speak to theme and customization steps.
+- DRP-016 refresh on web: not checked on web, because no fetched page covers it.
 
-Dropoff: 4 required, 15 recommended, 5 to confirm. Path: 7 steps, 11 required fields, 7 gates before first value. Read-only; nothing was run or changed. A reading of the code, not a prediction of conversion.
+Dropoff: 4 required, 15 recommended, 8 to confirm. Path: 7 steps, 11 required fields, 7 gates before first value. Read-only; nothing was run or changed. A reading of the code, not a prediction of conversion.

@@ -4,11 +4,11 @@
 
 Print in this order.
 
-1. Scope line: `Dropoff scope: web, React with react-router - 11 files read`. List the files read after it, one per line. Then the first value: `First value (given by the owner): <one sentence>`, or `First value (assumed, not confirmed): <one sentence>`.
+1. Scope line: `Dropoff scope: web, React with react-router - 11 files read`. List the files read after it, one per line. Then the first value: `First value (given by the owner): <one sentence>`, or `First value (assumed, not confirmed): <one sentence>`. Then `Platform: <web, ios, android or mobile>`.
 2. Path map: one table, one row per step from entry to the first-value action, then the counts line.
 3. Findings: required first, then recommended; within a group by id.
 4. Ask the owner: facts that live in the owner's head.
-5. Not reported: checks that ran and found nothing worth listing, and checks that could not run, each with its reason. Optional when empty.
+5. Not reported: checks that ran and found nothing worth listing, and checks that could not run or are not covered on the platform, each with its reason. Optional when empty.
 6. Summary line.
 
 ### Path map
@@ -37,13 +37,13 @@ Print in this order.
 - Fix: delete both `onPaste` handlers.
 ```
 
-- One block per rule id. Cite every project line for that rule in `Evidence`, each as `file:line` followed by the quoted code in brackets. Sort the evidence by file path (plain text order, so `src/Gate.tsx` comes before `src/pages/Login.tsx`) and then by line number. The heading carries the first evidence line, and `Anchor` is that line's quoted code.
-- Why: what it costs the user, then, if the rule has a `Reach:` line in `rules.md`, `Reach:` and that sentence copied as it stands, then `Quote:` and a short quote copied from that rule's entry in `sources.md`.
+- One block per rule id. Cite every project line for that rule in `Evidence`, each as `file:line` followed by the quoted code in brackets. List the evidence in the order the rule's `Evidence lines` entry in `rules.md` names, with every line of a `+` name in line order. The heading carries the first evidence line, and `Anchor` is that line's quoted code.
+- Why: what it costs the user, then, if the rule has a `Reach:` line in `rules.md`, `Reach:` and that sentence copied as it stands, then `Quote:` and a short quote copied from that rule's entry in `sources.md`. The quote must come from a source line whose `reach` covers the project's platform. When no line covers it, or only part of the rule is covered, raise no finding for that part and list it under "Not reported" as `not checked on <platform>`.
 - Fix: the smallest change to the code, not a redesign.
 
 ### Ask the owner
 
-One line per question, each starting with the rule id it belongs to: `- DRP-003: Which of username, phone, company and date of birth does the product use before the first task?` A rule whose condition depends on the answer raises no finding until it is answered.
+One line per question, each starting with the rule id it belongs to: `- DRP-003: Which of username, phone, company and date of birth does the product use before the first task?` Only the eight rules that have an `Ask:` line in `rules.md` print one. When the code shows the rule's condition, raise the finding and print the Ask line too; when the code cannot show it, print the Ask line only. A rule without an `Ask:` line never prints one.
 
 ### Summary
 
@@ -57,4 +57,4 @@ When the user has not named it, ask once, in these words, and wait:
 
 `What is the first moment a new user gets value from this app? One sentence, for example "they create a first project" or "they see their first report".`
 
-If no answer can be had, name the nearest moment visible in the code, print it as `First value (assumed, not confirmed)`, and keep every finding that depends on it under "Ask the owner" instead of raising it. The rules that depend on the first value are listed in `rules.md` (DRP-001, DRP-002, DRP-003, DRP-012, DRP-013, DRP-014, DRP-018); all others are raised as usual.
+If no answer can be had, name the nearest moment visible in the code, print it as `First value (assumed, not confirmed)`, and for every rule that depends on it print the Ask line only, with no finding. The rules that depend on the first value are listed in `rules.md` (DRP-001, DRP-002, DRP-003, DRP-012, DRP-013, DRP-014, DRP-018); all others are raised as usual.
