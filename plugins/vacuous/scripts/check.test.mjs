@@ -181,7 +181,7 @@ test("every mutant in the expected report behaves as the report says", () => {
       const run = runPlanted(dir);
       if (outcome === "caught") {
         assert.notEqual(run.status, 0, `${id} should be caught`);
-        assert.match(run.stdout, new RegExp(`file://\S*orders[.]test[.]mjs:${line}:`), `${id}: the failing assertion is not at line ${line}`);
+        assert.match(run.stdout, new RegExp(`file://[^ ]*orders[.]test[.]mjs:${line}:`), `${id}: the failing assertion is not at line ${line}`);
       } else {
         assert.equal(run.status, 0, `${id} should survive:\n${run.stdout}`);
       }
