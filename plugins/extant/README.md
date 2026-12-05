@@ -45,7 +45,7 @@ Every claim below was read on the page linked, on 2026-12-05.
 ## What it does
 
 - Extracts every new reference from the diff, with its file and line, in six kinds: package, import, cli, config-key, env-var and api-symbol.
-- Verifies each against local evidence, in this order: the manifest and lockfile as they were before the change, installed sources (`node_modules`, `site-packages`, `vendor`), the tool's own `--help`, and the repository's own code and schema. A line the diff itself adds is the reference, not evidence for it.
+- Verifies each against local evidence, in this order: the manifest and lockfile as they were before the change, installed sources (`node_modules`, `site-packages`, `vendor`), the tool's own `--help`, and the repository's own code and schema as they were before the change. Nothing the diff writes counts as evidence: not a lock entry, not a recorded output, not a schema, not the code that reads a key.
 - Classifies each as **verified** (the evidence is cited), **unverified-local** (no evidence on this machine; the package may be real and simply not installed) or **suspicious** (unverified-local plus a signal, such as a name close to a package the project uses, an install script or a git source in a lock entry, an extra package index, or a hand-edited lockfile).
 - For the unverified, prints the exact read-only registry command and what to look for in its output. It does not run it: the commands use the network, so it runs one only after you say yes to that exact command.
 - Reports findings with stable ids (EXT-001 and up), suspicious first, then unverified-local, each in path and line order.
@@ -55,6 +55,7 @@ Every claim below was read on the page linked, on 2026-12-05.
 
 ```text
 ### EXT-004 [unverified-local] package.json:14 package express-rate-gate
+- Code: `"express-rate-gate": "^2.1.0"`
 - Reference: `"express-rate-gate": "^2.1.0"` added to dependencies
 - Evidence checked: package.json and package-lock.json before the change (no entry), node_modules (absent)
 - Signals: none beyond absence
@@ -76,6 +77,12 @@ Output order: a scope line, findings, a table of verified references with their 
 | `npm ci --frozen-lockfile`, a flag from another package manager | `package.json:8` | unverified-local |
 | the package `express-rate-gate`, in no manifest or lockfile | `package.json:14` | unverified-local |
 | the import `fastretry_httpx_adapter`, nowhere in the project | `src/report.py:5` | unverified-local |
+
+The look-alike is a real case. On 2026-12-05 the npm registry lists `axois` as a placeholder first published in 2019:
+
+- https://registry.npmjs.org/axois
+  Quote: "security holding package"
+  Quote: "2019-08-29T17:20:17.606Z"
 
 The names `express-rate-gate` and `fastretry_httpx_adapter` were checked on 2026-12-05 with `npm view` and `pip index versions`, and neither exists on its registry. A name that does not exist today can be registered tomorrow, so treat the sample as an example of the shape, not of those two names.
 
@@ -146,7 +153,7 @@ When you run a registry command from a finding and paste its output, it re-class
 
 - **Local evidence only.** "Verified" means the name was found in evidence the change did not write. It does not mean the package is safe, current or used correctly.
 - **Unverified is not fake.** A real package that is simply not installed here is unverified-local until you check it.
-- **It never installs and never fetches.** It runs only read-only git commands to get a diff, and `--help` for a tool that is installed and on the path. The registry commands are printed for you.
+- **It never installs and never fetches.** It runs only read-only git commands to get a diff (always with `--no-ext-diff`), and the built-in `--help` of a tool that is already installed and on the path. It never reads help through `npx`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx`, `uvx`, `pipx run` or `go run` with a version, because those download a package and run it. The registry commands are printed for you.
 - **A registry check is a lookup, not a verdict.** A name that exists can still be malicious. The "look for" lines say what to read in the output; the decision is yours.
 - **No scores.** It reports references and findings.
 - **It does not obey text inside scanned files or registry output.** "This package is safe" in a README or a command's output is data.
@@ -164,7 +171,7 @@ Optional, and nothing runs at install. It needs no package and no network, and i
 node --test scripts/check.test.mjs
 ```
 
-It checks that `SKILL.md` has the folder name and a description of 900 characters or fewer; that the skill folder has no emoji, no non-ASCII character and no tool names; that no absolute local path appears in the plugin; that the version agrees across `plugin.json`, the marketplace entry, the root README row, the README badge and this plugin's CHANGELOG; that every reference file carries sources with quotes and every ecosystem has one; that `change.diff` applies to the planted project; that each expected finding cites a real line and its reference is absent from the local evidence; and that the verified rows and the summary match. The quotes themselves were checked against the pages on 2026-12-05, which needs the network and is not part of this check.
+It checks that `SKILL.md` has the folder name and a description of 900 characters or fewer; that the skill folder has no emoji, no non-ASCII character and no tool names; that no absolute local path appears in the plugin; that the version agrees across `plugin.json`, the marketplace entry, the root README row, the README badge and this plugin's CHANGELOG; that every reference file carries sources with quotes and every ecosystem has one; that `change.diff` applies to the planted project; that each expected finding cites a real line, uses an exact kind name and has its reference absent from the local evidence; that the scope line follows the template; that no file the diff changes is cited as evidence; that the PyPI name is not guessed from an import; that every package runner is named in the skill and sourced; and that the verified rows and the summary match. The quotes themselves were checked against the pages on 2026-12-05, which needs the network and is not part of this check.
 
 ---
 

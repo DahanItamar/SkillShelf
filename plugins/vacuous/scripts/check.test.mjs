@@ -194,12 +194,14 @@ test("every mutant in the expected report behaves as the report says", () => {
 test("findings cite real lines, ids run in order, and the summary matches the report", () => {
   const expected = text(EXPECTED);
   const testLines = text(join(PLANTED, "test", "orders.test.mjs")).split("\n");
-  const findings = [...expected.matchAll(/^### (VAC-\d{3}) \[(required|recommended)\] (\S+):(\d+) .+\n- Code: `(.+)`$/gm)];
+  const kinds = [...text(join(SKILL_DIR, "references", "patterns.md")).matchAll(/^## \d+\. ([a-z-]+) \[/gm)].map((m) => m[1]);
+  const findings = [...expected.matchAll(/^### (VAC-\d{3}) \[(required|recommended)\] (\S+):(\d+) (\S+)\n- Code: `(.+)`$/gm)];
   assert.equal(findings.length, 9);
   findings.forEach((m, i) => {
     assert.equal(m[1], `VAC-${String(i + 1).padStart(3, "0")}`);
     assert.equal(m[3], "test/orders.test.mjs");
-    assert.ok(testLines[Number(m[4]) - 1].includes(m[5]), `${m[1]}: line ${m[4]} does not contain the quoted code`);
+    assert.ok(kinds.includes(m[5]), `${m[1]}: "${m[5]}" is not a kind in patterns.md`);
+    assert.ok(testLines[Number(m[4]) - 1].includes(m[6]), `${m[1]}: line ${m[4]} does not contain the quoted code`);
   });
   const lines = findings.map((m) => Number(m[4]));
   assert.deepEqual(lines, [...lines].sort((a, b) => a - b));
@@ -214,4 +216,28 @@ test("findings cite real lines, ids run in order, and the summary matches the re
   for (const m of expected.matchAll(/\| (src\/orders\.mjs):(\d+) \|/g)) {
     assert.ok(Number(m[2]) <= srcLines, `inventory cites a missing line ${m[2]}`);
   }
+});
+
+test("the skill, the README and the expected report agree on finding order, format and kind names", () => {
+  const skill = text(join(SKILL_DIR, "SKILL.md"));
+  const readme = text(join(ROOT, "README.md"));
+  for (const [name, src] of [["SKILL.md", skill], ["README.md", readme]]) {
+    assert.ok(!/required first/i.test(src), `${name}: says required findings come first, but findings are in id order`);
+    assert.ok(/id order/.test(src), `${name}: must say findings are in id order`);
+  }
+  const kinds = [...text(join(SKILL_DIR, "references", "patterns.md")).matchAll(/^## \d+\. ([a-z-]+) \[/gm)].map((m) => m[1]);
+  const testLines = text(join(PLANTED, "test", "orders.test.mjs")).split("\n");
+  for (const [name, src] of [["SKILL.md", skill], ["README.md", readme]]) {
+    const m = src.match(/^### (VAC-\d{3}) \[(?:required|recommended)\] (\S+):(\d+) (\S+)\n- Code: (.+)$/m);
+    assert.ok(m, `${name}: the finding example needs a heading and a Code line`);
+    assert.ok(kinds.includes(m[4]), `${name}: "${m[4]}" is not a kind in patterns.md`);
+    if (m[2] === "test/orders.test.mjs" && !m[5].startsWith("<")) {
+      const code = m[5].replace(/^`|`$/g, "");
+      assert.ok(testLines[Number(m[3]) - 1].includes(code), `${name}: the example cites line ${m[3]}, which does not hold ${code}`);
+    }
+  }
+  assert.ok(/at most one finding per line/i.test(skill), "SKILL.md must say how a line matching two patterns is reported");
+  assert.ok(/cited line is/i.test(skill), "SKILL.md must say which line a finding cites");
+  const go = text(join(SKILL_DIR, "references", "languages.md")).split(/^## /m).find((x) => x.startsWith("Go"));
+  assert.ok(!/^- swallowed-failure:.*testify/m.test(go), "testify assert must not be listed as a swallowed-failure");
 });

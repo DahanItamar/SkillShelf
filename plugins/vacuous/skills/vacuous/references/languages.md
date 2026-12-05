@@ -30,7 +30,10 @@ Pattern names refer to `patterns.md`. Each entry says how the pattern is spelled
 - broad-matcher: `toBeTruthy`, `expect.any(Type)`.
   Source: https://jestjs.io/docs/expect
   Quote: "Use .toBeTruthy when you don't care what a value is and you want to ensure a value is true in a boolean context."
-- node:test skip: `skip` option or the `skip()` method.
+- skipped (node:test): `test.skip()`, the `skip` option or the `skip()` method.
+  Source: https://nodejs.org/api/test.html
+  Quote: "Shorthand for skipping a test, same as test([name], { skip: true }[, fn])."
+- skipped (node:test, other forms): the `skip` option or the `skip()` method.
   Source: https://nodejs.org/api/test.html
   Quote: "Individual tests can be skipped by passing the skip option to the test, or by calling the test context's skip() method as shown in the following example."
 - node:assert: `assert.ok(value)` accepts any truthy value; `assert.rejects(asyncFn[, error][, message])` and `assert.throws(fn[, error][, message])` check an expected failure.
@@ -64,7 +67,11 @@ Pattern names refer to `patterns.md`. Each entry says how the pattern is spelled
   Source: https://pkg.go.dev/testing
   Quote: "Skip is equivalent to Log followed by SkipNow."
   Quote: "SkipNow marks the test as having been skipped and stops its execution by calling runtime.Goexit."
-- swallowed-failure: testify `assert` does not stop the test; `require` does. A test that continues after a failed setup can assert on a broken state.
+- Not a swallowed-failure: a failed testify `assert` call still marks the test as failed and lets it continue; `require` stops it. A test that carries on after a failed `assert` is not a finding by itself.
+  Source: https://pkg.go.dev/github.com/stretchr/testify/assert
+  Quote: "All functions in this package return a bool value indicating whether the assertion has passed."
+  Source: https://pkg.go.dev/testing
+  Quote: "Fail marks the function as having failed but continues execution."
   Source: https://pkg.go.dev/github.com/stretchr/testify/require
   Quote: "Package require implements the same assertions as the assert package but stops test execution when a test fails."
 
@@ -73,12 +80,15 @@ Pattern names refer to `patterns.md`. Each entry says how the pattern is spelled
 - assertion-free: a test method with no assertion.
   Source: https://raw.githubusercontent.com/SonarSource/sonar-java/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S2699.html
   Quote: "A test case without assertions ensures only that no exceptions are thrown."
-- tautology: an object compared with itself.
+- tautology: an object compared with itself, and an assertion on a literal such as `assertTrue(true)`.
   Source: https://raw.githubusercontent.com/SonarSource/sonar-java/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S5863.html
   Quote: "This rule raises an issue when the actual expression matches the expected expression."
-- tautology: literal booleans or nulls in an assertion.
   Source: https://raw.githubusercontent.com/SonarSource/sonar-java/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S2701.html
-  Quote: "There's no reason to use literal boolean values or nulls in assertions."
+  Quote: "Assert.assertTrue(true); // Noncompliant"
+- Not a tautology: `assertEquals(true, something())` is a style issue, because the value under test is still asserted. Fix: `assertTrue(something())`.
+  Source: https://raw.githubusercontent.com/SonarSource/sonar-java/master/sonar-java-plugin/src/main/resources/org/sonar/l10n/java/rules/java/S2701.html
+  Quote: "assertEquals(true, something()); // Noncompliant"
+  Quote: "assertTrue(something());"
 - skipped: `@Disabled` (JUnit 5) and `@Ignore` (JUnit 4).
   Source: https://docs.junit.org/current/writing-tests/disabling-tests.html
   Quote: "If a test method is disabled via @Disabled, that prevents execution of the test method"

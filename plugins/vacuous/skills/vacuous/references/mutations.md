@@ -31,7 +31,7 @@ Pick the family that fits the behaviour, then apply it to the code in front of y
 - Collection returned replaced by an empty one.
   Source: https://pitest.org/quickstart/mutators/
   Quote: "Replaces return values with an 'empty' value for that type as follows"
-- Call removed (drop a call to a collaborator, drop an await on it).
+- Call removed (drop a call to a collaborator).
   Source: https://pitest.org/quickstart/mutators/
   Quote: "The void method call mutator removes method calls to void methods."
 - Block emptied.

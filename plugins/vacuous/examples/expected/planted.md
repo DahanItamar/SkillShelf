@@ -10,10 +10,10 @@ Scope: 1 test file (JavaScript), 1 source file read, 0 skipped (generated, vendo
 | B06 | A coupon over 50 percent is rejected | src/orders.mjs:10 | none | M06 force the condition false: survives, no test reaches it | unpinned |
 | B07 | A coupon takes its percent off and rounds to two places | src/orders.mjs:11 | test/orders.test.mjs:19 | M07 swap an arithmetic operator, minus to plus: survives, 110 is truthy; M07b return 0: caught test/orders.test.mjs:19 | weak |
 | B08 | An empty order is rejected | src/orders.mjs:15 | none | M08 force the condition false: survives, no test reaches it | unpinned |
-| B09 | saveOrder returns the id the database gave | src/orders.mjs:18 | test/orders.test.mjs:41 | M09 return 0: survives, the test calls its own mock | unpinned |
+| B09 | saveOrder returns the id the database gave | src/orders.mjs:18 | test/orders.test.mjs:46 | M09 return 0: survives, the one test that calls saveOrder ignores its result and the id test calls its own mock | unpinned |
 | B10 | A saved order is audited with its id | src/orders.mjs:17 | test/orders.test.mjs:47 | M10 remove the call: caught test/orders.test.mjs:47; M10b empty a string, the event name: survives, only the call count is checked | weak |
 | B11 | Only open orders are listed | src/orders.mjs:23 | test/orders.test.mjs:56 | M11 return an empty list: survives, the loop body never runs; M11b remove filter: caught test/orders.test.mjs:56 | weak |
-| B12 | Open orders are newest first | src/orders.mjs:24 | none | M12 remove sort: survives, no test has two open orders | unpinned |
+| B12 | Open orders are newest first | src/orders.mjs:24 | test/orders.test.mjs:61 | M12 remove sort: survives, the only test that reaches it has one open order and no assertion on order | unpinned |
 
 ### VAC-001 [required] test/orders.test.mjs:10 assertion-free
 - Code: `shippingFee(50, "IL");`
@@ -27,15 +27,15 @@ Scope: 1 test file (JavaScript), 1 source file read, 0 skipped (generated, vendo
 - Behaviour affected: B07
 - Minimal assertion: build `expires` from the clock, `Date.now() + 60000`, or pass the clock into applyCoupon.
 
-### VAC-003 [required] test/orders.test.mjs:19 broad matcher
+### VAC-003 [required] test/orders.test.mjs:19 broad-matcher
 - Code: `assert.ok(total);`
 - Why it cannot fail: any non-zero total is truthy. A discount that raises the price, 110 instead of 90, still passes.
 - Behaviour affected: B07
 - Minimal assertion: `assert.equal(total, 90);`
 
-### VAC-004 [required] test/orders.test.mjs:26 swallowed failure
+### VAC-004 [required] test/orders.test.mjs:26 swallowed-failure
 - Code: `assert.ok(true);`
-- Why it cannot fail: the assertion sits in the catch and is always true. If the expiry check is removed nothing throws, the catch never runs and the test still passes.
+- Why it cannot fail: the assertion sits in the catch and is always true. If the expiry check is removed nothing throws, the catch never runs and the test still passes. It also matches tautology; the catch is reported.
 - Behaviour affected: B05
 - Minimal assertion: `assert.throws(() => applyCoupon(100, { percent: 10, expires: 0 }), /coupon expired/);`
 
@@ -45,7 +45,7 @@ Scope: 1 test file (JavaScript), 1 source file read, 0 skipped (generated, vendo
 - Behaviour affected: B07
 - Minimal assertion: remove `.skip`; the assertion already in the body, `assert.equal(applyCoupon(10, ...), 6.7)`, is enough.
 
-### VAC-006 [required] test/orders.test.mjs:39 mocked subject
+### VAC-006 [required] test/orders.test.mjs:39 mocked-subject
 - Code: `const save = mock.fn(async () => 42);`
 - Why it cannot fail: the test replaces saveOrder with its own mock and asserts the mock's return value. The real function never runs, and deleting it leaves the test green.
 - Behaviour affected: B09
@@ -57,7 +57,7 @@ Scope: 1 test file (JavaScript), 1 source file read, 0 skipped (generated, vendo
 - Behaviour affected: B10
 - Minimal assertion: `assert.deepEqual(db.audit.mock.calls[0].arguments, ["order.saved", 42]);`
 
-### VAC-008 [required] test/orders.test.mjs:55 never runs
+### VAC-008 [required] test/orders.test.mjs:55 never-runs
 - Code: `openOrders(orders).forEach((o) => {`
 - Why it cannot fail: the assertion is inside a loop over the result. If the function returns an empty list the loop runs zero times and the test passes.
 - Behaviour affected: B11

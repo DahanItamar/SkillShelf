@@ -49,13 +49,14 @@ Every claim below was read on the page linked, on 2026-12-05.
 ## The report
 
 ```text
-### VAC-004 [required] test/orders.test.mjs:26 swallowed failure
-- Why it cannot fail: the assertion sits in the catch and is always true. If the expiry check is removed nothing throws, the catch never runs and the test still passes.
+### VAC-004 [required] test/orders.test.mjs:26 swallowed-failure
+- Code: `assert.ok(true);`
+- Why it cannot fail: the assertion sits in the catch and is always true. If the expiry check is removed nothing throws, the catch never runs and the test still passes. It also matches tautology; the catch is reported.
 - Behaviour affected: B05
 - Minimal assertion: assert.throws(() => applyCoupon(100, { percent: 10, expires: 0 }), /coupon expired/);
 ```
 
-Output order: a scope line, the inventory table with the mutation and its result on each row, findings (required first), "Not reported", the mutation tool pointer if one applies, then one summary line. The rules are in [`skills/vacuous/SKILL.md`](skills/vacuous/SKILL.md).
+Output order: a scope line, the inventory table with the mutation and its result on each row, findings in id order (each marked required or recommended), "Not reported", the mutation tool pointer if one applies, then one summary line. The rules are in [`skills/vacuous/SKILL.md`](skills/vacuous/SKILL.md).
 
 ## Proof scenario
 
@@ -171,7 +172,7 @@ Optional, and nothing runs at install. It needs no package and no network.
 node --test scripts/check.test.mjs
 ```
 
-It checks that `SKILL.md` has the folder name and a description of 900 characters or fewer; that the skill folder has no emoji, no non-ASCII character and no tool names; that no absolute local path appears in the plugin; that the version agrees across `plugin.json`, the marketplace entry, the root README row, the README badge and this plugin's CHANGELOG; that the pattern files and the seven language sections are complete; that the planted suite passes as written; that each of the fifteen mutations in the expected report is caught at the cited line or survives, as the report says; that every reference file carries sources with quotes; and that each finding cites a real line and the summary counts match. The quotes themselves were checked against the pages on 2026-12-05, which needs the network and is not part of this check.
+It checks that `SKILL.md` has the folder name and a description of 900 characters or fewer; that the skill folder has no emoji, no non-ASCII character and no tool names; that no absolute local path appears in the plugin; that the version agrees across `plugin.json`, the marketplace entry, the root README row, the README badge and this plugin's CHANGELOG; that the pattern files and the seven language sections are complete; that the planted suite passes as written; that each of the fifteen mutations in the expected report is caught at the cited line or survives, as the report says; that every reference file carries sources with quotes; that findings are in id order in the skill, the README and the report, and use the exact kind names of the pattern file; and that each finding cites a real line and the summary counts match. The quotes themselves were checked against the pages on 2026-12-05, which needs the network and is not part of this check.
 
 ---
 

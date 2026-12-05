@@ -6,19 +6,11 @@ Every entry gives the page and an exact quote as the page read on 2026-12-05. A 
 
 ## Signals that apply everywhere
 
-A name that is unverified locally and also shows one of these is classified suspicious.
+A name that is unverified locally and also shows one of these is classified suspicious. Absence from the manifest and the lockfile is not a signal: it holds for every unverified name, and it is what makes the name unverified in the first place.
 
 - A name close to a popular package, or to one the project already uses.
   Source: https://www.aikido.dev/blog/slopsquatting-ai-package-hallucination-attacks
   Quote: "Typosquatting is when an attacker registers a malicious package with a name close enough to a popular package that a user will typo their way into it."
-- A name an AI model would invent: plausible, descriptive, and not in any manifest or lockfile.
-  Source: https://www.aikido.dev/blog/slopsquatting-ai-package-hallucination-attacks
-  Quote: "Slopsquatting, also called hallucination squatting, is what happens when an attacker registers a package name that AI models tend to hallucinate, then waits for developers to install it on an AI's recommendation."
-  Source: https://arxiv.org/abs/2406.10279
-  Quote: "including a staggering 205,474 unique examples of hallucinated package names"
-- A name an agent suggests installing at once, with no check.
-  Source: https://www.trendmicro.com/vinfo/us/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages
-  Quote: "When agents hallucinate dependencies or install unverified packages, they create an opportunity for slopsquatting attacks, in which malicious actors pre-register those same hallucinated names on public registries."
 - A lockfile edited by hand instead of by the package manager.
   Source: https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html
   Quote: "Cargo.lock contains exact information about your dependencies. It is maintained by Cargo and should not be manually edited."
@@ -30,7 +22,7 @@ A name that is unverified locally and also shows one of these is classified susp
 - Declared in `package.json`.
   Source: https://docs.npmjs.com/cli/v11/configuring-npm/package-json
   Quote: "Dependencies are specified in a simple object that maps a package name to a version range."
-- Lock evidence: `package-lock.json`. An entry records where the package came from and a checksum. An entry the same diff adds without them is not evidence.
+- Lock evidence: `package-lock.json`. An entry records where the package came from and a checksum. An entry the same diff adds is not evidence, whatever it records.
   Source: https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json
   Quote: "resolved: The place where the package was actually resolved from."
   Quote: "integrity: A sha512 or sha1 Standard Subresource Integrity string for the artifact that was unpacked in this location."
@@ -76,11 +68,6 @@ A name that is unverified locally and also shows one of these is classified susp
   Source: https://pip.pypa.io/en/stable/cli/pip_index/
   Quote: "Inspect information available from package indexes."
   Quote: "python -m pip index versions <package>"
-- If the user wants the files, `pip download --no-deps --only-binary=:all: -d <empty directory> <pkg>` downloads without installing and without source packages.
-  Source: https://pip.pypa.io/en/stable/cli/pip_download/
-  Quote: "Download packages from: PyPI (and other indexes) using requirement specifiers."
-  Quote: "Do not use source packages."
-  Quote: "Don't install package dependencies."
 
 ## Go
 

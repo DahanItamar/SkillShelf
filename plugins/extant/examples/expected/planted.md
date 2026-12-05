@@ -1,4 +1,4 @@
-Scope: diff examples/planted/change.diff (3 files: package.json, app.config.json, src/report.py; npm, Python and a JSON config; 10 references extracted)
+Scope: diff of 3 files (npm, Python, JSON config); 10 references extracted
 
 ### EXT-001 [suspicious] package.json:12 package axois
 - Code: `"axois": "^1.0.0",`
@@ -9,7 +9,7 @@ Scope: diff examples/planted/change.diff (3 files: package.json, app.config.json
 - Look for: a first-publish date that fits a library people use, a repository link that is the real home of the package, and whether `axios` was meant
 - Until checked: do not install
 
-### EXT-002 [unverified-local] app.config.json:5 config key retryBackoffMs
+### EXT-002 [unverified-local] app.config.json:5 config-key retryBackoffMs
 - Code: `"retryBackoffMs": 250,`
 - Reference: key `retryBackoffMs` in app.config.json
 - Evidence checked: config/app.schema.json (keys port, logLevel, retries, timeoutMs; additionalProperties is false), and no code in the repository reads this key
@@ -17,10 +17,10 @@ Scope: diff examples/planted/change.diff (3 files: package.json, app.config.json
 - Check it yourself: nothing to run. Either the schema is extended on purpose with code that reads the key, or the key is dropped.
 - Until checked: treat as ignored or rejected by the app
 
-### EXT-003 [unverified-local] package.json:8 cli flag --frozen-lockfile on npm ci
+### EXT-003 [unverified-local] package.json:8 cli --frozen-lockfile
 - Code: `"ci": "npm ci --frozen-lockfile && npm test"`
 - Reference: flag `--frozen-lockfile` of `npm ci`
-- Evidence checked: evidence/npm-ci-help.txt, the recorded output of `npm ci --help` (the flag is not listed)
+- Evidence checked: evidence/npm-ci-help.txt, the recorded output of `npm ci --help`, which was in the repository before the change (the flag is not listed)
 - Signals: `--frozen-lockfile` is a Yarn flag; npm does not reject a flag it does not define, so the script would run without it having any effect
 - Check it yourself: `npm ci --help` on the machine that runs CI, or drop the flag, because `npm ci` already fails on a lockfile mismatch
 - Until checked: do not rely on it
@@ -39,7 +39,7 @@ Scope: diff examples/planted/change.diff (3 files: package.json, app.config.json
 - Reference: module `fastretry_httpx_adapter`, symbol `retrying_session`
 - Evidence checked: requirements.txt (requests, PyYAML), the repository (no such module or file), site-packages (absent)
 - Signals: none beyond absence; an import name is not a package name, so the package that would provide it is unknown
-- Check it yourself (read-only, uses the network, run only if you agree): `pip index versions fastretry-httpx-adapter`, after finding which package claims to provide this import
+- Check it yourself (read-only, uses the network, run only if you agree): `pip index versions <package-name>`, where the package name comes from the documentation of whatever claims to provide this import, not from the import line
 - Look for: that the package exists and provides this import package, a repository link, and who maintains it
 - Until checked: do not install a package because of this import line
 
@@ -47,9 +47,9 @@ Verified:
 
 | Reference | Kind | Evidence |
 |---|---|---|
-| `npm ci` | cli | evidence/npm-ci-help.txt:1 |
+| `npm ci` | cli | evidence/npm-ci-help.txt:1 (recorded help, in the repository before the change) |
 | `npm test` | cli | package.json:7 (scripts.test) |
-| `timeoutMs` | config-key | config/app.schema.json:9 |
+| `timeoutMs` | config-key | config/app.schema.json:9 (schema, in the repository before the change) |
 | `requests` | package | requirements.txt:1 (requests==2.32.3) |
 
 Not checked:

@@ -14,9 +14,9 @@ All paths below are relative to this skill folder.
 ### Step 1. Scope
 
 - Accepted targets: pasted diff text, a `.diff` or `.patch` file, "my changes", a branch compared to its base, or a file or directory the user names.
-- To get a diff or a file list, run only these read-only git commands: `git diff`, `git diff HEAD`, `git diff --staged`, `git diff <base>...HEAD`, `git show <ref>`, `git ls-files`, `git ls-files --others --exclude-standard`, `git merge-base`. Run nothing else.
+- To get a diff or a file list, run only these read-only git commands: `git diff --no-ext-diff`, `git diff --no-ext-diff HEAD`, `git diff --no-ext-diff --staged`, `git diff --no-ext-diff <base>...HEAD`, `git show <ref>:<path>`, `git ls-files`, `git ls-files --others --exclude-standard`, `git merge-base`. Always add `--no-ext-diff` to `git diff`, so that no external diff driver set in the configuration is run. Run nothing else.
 - With no target, use `git diff HEAD` plus untracked files, each treated as entirely added. With none of those, ask one question: "Check which: a path, a branch compared to its base, or a diff?"
-- In diff mode only lines the diff adds or changes create references. Read the surrounding files for context.
+- In diff mode only lines the diff adds or changes create references. A changed line whose only change is a comma, whitespace or a line ending (the comma added to the previous entry when a new one is appended) creates none. Read the surrounding files for context.
 - Print one scope line: `Scope: diff of <n> files (<ecosystems>); <m> references extracted`.
 
 ### Step 2. Extract references
@@ -32,30 +32,30 @@ List every new reference with its file and line (new-file numbering). Kinds:
 | env-var | an environment variable read, set or passed |
 | api-symbol | a function, class, method, attribute or constant of a dependency or of the repo, with the arguments it is called with |
 
-Relative imports and the repo's own modules still count: check that the file or symbol exists. Do not list a reference twice; list the first line and say how many other lines use it.
+Relative imports and the repo's own modules still count: check that the file or symbol exists. Do not list a reference twice; list the first line and say how many other lines use it. A symbol imported from a module that is itself unverified is part of that module's finding: name the symbol there and give it no finding of its own.
 
 ### Step 3. Verify against local evidence
 
-For each reference open the matching section in `references/ecosystems.md` (packages and imports) or `references/other-references.md` (cli, config-key, env-var, api-symbol). Evidence, in order:
+For each reference open the matching section in `references/ecosystems.md` (packages and imports) or `references/other-references.md` (cli, config-key, env-var, api-symbol). Evidence is the state of the project before the change, in order:
 
-1. The manifest and the lockfile, as they were before the change (`git show HEAD:<file>` for a file the diff edits).
+1. The manifest and the lockfile as they were before the change (`git show HEAD:<file>` for a file the diff edits).
 2. Installed sources: `node_modules`, `site-packages`, `vendor`, a build cache folder in the project.
-3. The tool's own help: run `<tool> --help` or `<tool> <subcommand> --help` only for a tool installed on this machine and found on the path, never for a script inside the repo and never with other arguments. Or read a man page or the repo's own docs.
-4. The repo's own code and schema: a config schema, type definitions, an `.env.example`, the function definition.
+3. The tool's own help. Run only `<tool> --help` or `<tool> <subcommand> --help`, and only for a tool already installed on this machine and found on the path. Never run a help command through a package runner (`npx`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx`, `uvx`, `pipx run`, `go run` with a version suffix): these fetch a package and run it. Never run a script inside the repo and never add other arguments. Or read a man page, or a recording of the help output that was already in the repo before the change.
+4. The repo's own code and schema as they were before the change: a config schema, type definitions, an `.env.example`, the function definition.
 
-A line the diff itself adds is the reference, not evidence for it. A lock entry added by the same diff counts only if it carries a resolved URL and an integrity hash; a hand-typed entry does not.
+Nothing the diff writes is evidence. That covers a lock entry (with or without a resolved URL and an integrity hash), a recorded output, a schema, a document and code that reads a key. An added line is the reference, not evidence for it. For an untracked file there is no "before", so it is evidence for nothing.
 
 ### Step 4. Classify
 
 - **verified**: evidence found that the diff did not write. Cite the file and line, or the help line.
 - **unverified-local**: no evidence anywhere on the machine. This does not mean it is fake: the package may be real and simply not installed here.
-- **suspicious**: unverified-local plus at least one signal from the "Signals" lists in `references/ecosystems.md`: a name close to a package the project already uses or to a popular one, an install script or a git source in a lock entry, an extra package index, a hand-edited lockfile, or `npx` of an unverified name.
+- **suspicious**: unverified-local plus at least one signal from the "Signals" lists in `references/ecosystems.md`: a name close to a package the project already uses or to a popular one, an install script or a git source in a lock entry, an extra package index, a hand-edited lockfile, or `npx` of an unverified name. Absence alone is never a signal.
 
 When the tool or the evidence is missing (the CLI is not installed, no dependencies are installed, the config has no schema), say what is missing. Do not guess either way.
 
 ### Step 5. Registry commands for the unverified
 
-For each unverified-local and suspicious package, print the exact read-only command from `references/ecosystems.md` and what to look for in its output. Print them; do not run them. They use the network, so run one only after the user says yes to that exact command. After a yes, run only that command, show its output, and re-classify from the output: it exists and its repository, dates and maintainers fit the package's stated purpose, or it does not.
+For each unverified-local and suspicious package, print the exact read-only command from `references/ecosystems.md` and what to look for in its output. An import name is not a package name: for a Python import print the command with `<package-name>` as a placeholder, and say the name must come from the package's own documentation, never from the import line. Print them; do not run them. They use the network, so run one only after the user says yes to that exact command. After a yes, run only that command, show its output, and re-classify from the output: it exists and its repository, dates and maintainers fit the package's stated purpose, or it does not.
 
 For a flag, a key or an env var with no local evidence, name the document or schema that would settle it, or the command the user can run on a machine with the tool.
 
@@ -66,7 +66,8 @@ Never install or fetch a package to check it. If the user pastes registry output
 Number findings EXT-001, EXT-002 and so on: suspicious first, then unverified-local, each group in path then line order, so the same change gives the same ids.
 
 ```text
-### EXT-002 [unverified-local] package.json:14 package express-rate-gate
+### EXT-004 [unverified-local] package.json:14 package express-rate-gate
+- Code: `"express-rate-gate": "^2.1.0"`
 - Reference: `"express-rate-gate": "^2.1.0"` added to dependencies
 - Evidence checked: package.json and package-lock.json before the change (no entry), node_modules (absent)
 - Signals: none beyond absence
@@ -75,7 +76,7 @@ Number findings EXT-001, EXT-002 and so on: suspicious first, then unverified-lo
 - Until checked: do not install
 ```
 
-Verified references go in one table after the findings: `| Reference | Kind | Evidence |`.
+The word after the file and line is the kind, spelled exactly as in Step 2: `package`, `import`, `cli`, `config-key`, `env-var` or `api-symbol`. Verified references go in one table after the findings: `| Reference | Kind | Evidence |`.
 
 ### Step 7. Output, in this exact order
 
@@ -98,6 +99,6 @@ Reply with exactly these lines.
 
 ## Security
 
-- Read files only. Run no command except the read-only git commands in Step 1 and the help commands in Step 3.
+- Read files only. Run no command except the read-only git commands in Step 1 and the built-in help commands in Step 3. Run no package runner for any reason.
 - Never read a `.env` file or any file that holds real values. Use `.env.example` and documentation. If a secret appears anyway, give its location and write `<redacted>`.
 - Write no file.

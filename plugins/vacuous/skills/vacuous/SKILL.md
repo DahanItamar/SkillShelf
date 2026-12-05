@@ -53,10 +53,22 @@ Cite only a line you read. If you cannot tell whether an assertion would fail (a
 
 Scan the tests for the patterns in `references/patterns.md`. Open `references/languages.md` for the language in front of you; it lists the spelling of each pattern and the assertion that fixes it.
 
-One finding per pattern per test, at the line that makes it unable to fail. Number them VAC-001, VAC-002 and so on in path order, then line order, so the same code gives the same ids on a re-run.
+Name the pattern with its `kind` from `references/patterns.md`, exactly as written there (`swallowed-failure`, `broad-matcher`, `mocked-subject`, `never-runs`, and so on). Report at most one finding per line and at most one per pattern per test. Number the findings VAC-001, VAC-002 and so on in path order, then line order, so the same code gives the same ids on a re-run.
+
+The cited line is the one that makes the test unable to fail:
+
+- for `assertion-free`, the first line that calls the code under test;
+- for `skipped`, the line that carries the skip or focus marker;
+- for `never-runs`, the line that opens the loop, callback or promise that may not run;
+- for `mocked-subject`, the line that replaces the unit under test;
+- for `nondeterministic`, the line that reads the clock, the random source or the environment;
+- for every other pattern, the assertion line.
+
+When one line matches two patterns, report one finding. Prefer a pattern that puts the assertion out of reach (`skipped`, `never-runs`, `swallowed-failure`) over one that describes the assertion itself (`tautology`, `broad-matcher`, `call-only`, `snapshot-only`, `assertion-free`, `nondeterministic`), and say in the "Why" line that the other pattern also matches. Between two of the same group, take the one numbered lower in `references/patterns.md`.
 
 ```text
-### VAC-003 [required] test/orders.test.mjs:31 swallowed failure
+### VAC-003 [required] test/orders.test.mjs:26 swallowed-failure
+- Code: <the cited line, trimmed, copied from the file>
 - Why it cannot fail: <what happens when the code is wrong, in one or two sentences>
 - Behaviour affected: <inventory row>
 - Minimal assertion: <code that would make it fail; text only, not applied>
@@ -79,7 +91,7 @@ If the project already uses a mutation tool, name the command that would confirm
 
 1. The scope line.
 2. The behaviour inventory table, with the mutation and its result on each row.
-3. Findings, required first, then recommended, each group in id order.
+3. Findings in id order. Each is marked required or recommended; the order is not by severity.
 4. `Not reported`, one line per rejected candidate.
 5. The mutation tool pointer, only when Step 5 found one.
 6. The summary line: `Vacuous: <p> pinned, <w> weak, <u> unpinned of <n> behaviours; <r> required and <c> recommended findings. Read-only; nothing was run or changed.`

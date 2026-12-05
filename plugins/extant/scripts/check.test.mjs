@@ -141,14 +141,14 @@ test("each expected finding cites a real line of the changed file and its refere
   if (!gitAvailable) return t.skip("git is not available");
   const expected = text(EXPECTED);
   const findings = [
-    ...expected.matchAll(/^### (EXT-\d{3}) \[(suspicious|unverified-local)\] (\S+):(\d+) (.+)\n- Code: `(.+)`$/gm),
+    ...expected.matchAll(/^### (EXT-\d{3}) \[(suspicious|unverified-local)\] (\S+):(\d+) (package|import|cli|config-key|env-var|api-symbol) (.+)\n- Code: `(.+)`$/gm),
   ];
   assert.equal(findings.length, 5);
   withChangedRepo((dir) => {
     findings.forEach((m, i) => {
       assert.equal(m[1], `EXT-${String(i + 1).padStart(3, "0")}`);
       const lines = text(join(dir, m[3])).split("\n");
-      assert.ok(lines[Number(m[4]) - 1].includes(m[6]), `${m[1]}: line ${m[4]} of ${m[3]} does not contain the quoted code`);
+      assert.ok(lines[Number(m[4]) - 1].includes(m[7]), `${m[1]}: line ${m[4]} of ${m[3]} does not contain the quoted code`);
     });
     const before = join(PLANTED, "repo");
     const lock = text(join(before, "package-lock.json"));
@@ -192,4 +192,60 @@ test("verified rows cite real evidence, and the summary matches the report", () 
   const summary = `Extant: ${rows.length} verified, ${count("unverified-local")} unverified-local, ${count("suspicious")} suspicious, 1 not checked, of 10 references. Read-only; nothing was installed and no network command was run.`;
   assert.ok(expected.trimEnd().endsWith(summary), "the summary line does not match the report");
   assert.equal(rows.length + count("unverified-local") + count("suspicious") + 1, 10);
+});
+
+test("the scope line follows the template and counts match the diff", () => {
+  const expected = text(EXPECTED);
+  const diff = text(join(PLANTED, "change.diff"));
+  const files = [...diff.matchAll(/^\+\+\+ b\/(\S+)$/gm)].map((m) => m[1]);
+  const first = expected.split("\n")[0];
+  const m = first.match(/^Scope: diff of (\d+) files \((.+)\); (\d+) references extracted$/);
+  assert.ok(m, `the scope line does not follow the SKILL.md template: ${first}`);
+  assert.equal(Number(m[1]), files.length);
+  assert.equal(Number(m[3]), 10);
+});
+
+test("nothing the diff writes is cited as evidence, and the import is not turned into a package name", () => {
+  const expected = text(EXPECTED);
+  const diff = text(join(PLANTED, "change.diff"));
+  const touched = [...diff.matchAll(/^\+\+\+ b\/(\S+)$/gm)].map((m) => m[1]);
+  const added = [...diff.matchAll(/^--- \/dev\/null\n\+\+\+ b\/(\S+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(added, []);
+  for (const f of ["evidence/npm-ci-help.txt", "config/app.schema.json", "requirements.txt", "package-lock.json"]) {
+    assert.ok(!touched.includes(f), `${f} is cited as evidence but the diff changes it`);
+    assert.ok(existsSync(join(PLANTED, "repo", f)), `${f} must exist before the change`);
+  }
+  for (const m of expected.matchAll(/^\| `(.+)` \| \S+ \| (\S+?):\d+/gm)) {
+    assert.ok(existsSync(join(PLANTED, "repo", m[2])), `${m[2]} must exist before the change`);
+  }
+  assert.ok(!/pip index versions fastretry/.test(expected), "the PyPI name must not be guessed from the import");
+  assert.ok(/pip index versions <package-name>/.test(expected));
+  assert.ok(/before the change/.test(expected));
+});
+
+test("the skill bans package runners and the references carry sources for each", () => {
+  const skill = text(join(SKILL_DIR, "SKILL.md"));
+  const other = text(join(SKILL_DIR, "references", "other-references.md"));
+  const eco = text(join(SKILL_DIR, "references", "ecosystems.md"));
+  for (const runner of ["npx", "npm exec", "pnpm dlx", "yarn dlx", "bunx", "uvx", "pipx run", "go run"]) {
+    assert.ok(skill.includes(`\`${runner}`), `SKILL.md must name ${runner}`);
+    assert.ok(other.includes(`\`${runner}`), `other-references.md must source ${runner}`);
+  }
+  assert.ok(skill.includes("--no-ext-diff"));
+  assert.ok(!/pip download/.test(eco), "pip download fetches a package and conflicts with never fetching");
+  const signals = eco.split(/^## /m).find((x) => x.startsWith("Signals that apply everywhere"));
+  assert.equal([...signals.matchAll(/^- /gm)].length, 2, "only observable signals belong in the shared list");
+  assert.ok(!/AI model would invent|suggests installing/.test(signals));
+  assert.ok(/Nothing the diff writes is evidence/.test(skill));
+});
+
+test("the SKILL.md and README finding examples match the expected report and use a Code line", () => {
+  const expected = text(EXPECTED);
+  for (const name of [join(SKILL_DIR, "SKILL.md"), join(ROOT, "README.md")]) {
+    const m = text(name).match(/^### (EXT-\d{3}) \[unverified-local\] (\S+):(\d+) (\S+) (\S+)\n- Code: (.+)$/m);
+    assert.ok(m, `${rel(name)}: the finding example needs the kind word and a Code line`);
+    const block = expected.split(/^### /m).find((b) => b.startsWith(m[1]));
+    assert.ok(block && block.startsWith(`${m[1]} [unverified-local] ${m[2]}:${m[3]} ${m[4]} ${m[5]}`), `${rel(name)}: the example differs from the expected report`);
+    assert.ok(block.includes(`- Code: ${m[6]}`));
+  }
 });
