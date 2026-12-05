@@ -12,8 +12,8 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 
 ### STP-001 Protected resource used, purpose string missing
 - Read: `Info.plist` (or `app.json` `expo.ios.infoPlist`, config plugin options), the Swift/Objective-C/JS/Dart source and the dependency list.
-- Fails when: code or a dependency uses an API that reaches camera, microphone, photo library, contacts, location, Face ID, Bluetooth, motion or health data, and the matching key is absent or empty. Keys: `NSCameraUsageDescription`, `NSMicrophoneUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSContactsUsageDescription`, `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`, `NSFaceIDUsageDescription`, `NSBluetoothAlwaysUsageDescription`, `NSMotionUsageDescription`, `NSHealthShareUsageDescription`.
-- The reverse also counts: a key present for a resource nothing uses is advice (remove it, and the dependency that pulled in the API).
+- "Used" means a source file calls or imports the API, or a dependency that some source file imports does. A dependency listed in a manifest that no source file imports is not use.
+- Fails when: the project uses an API that reaches camera, microphone, photo library, contacts, location, Face ID, Bluetooth, motion or health data, and the matching key is absent or empty. Keys: `NSCameraUsageDescription`, `NSMicrophoneUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSContactsUsageDescription`, `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`, `NSFaceIDUsageDescription`, `NSBluetoothAlwaysUsageDescription`, `NSMotionUsageDescription`, `NSHealthShareUsageDescription`.
 - Severity: blocker. Guideline 5.1.1(ii).
 - Fix: add one purpose string per resource, written as in STP-002; or remove the API reference.
 
@@ -25,7 +25,7 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 
 ### STP-003 Required reason API used, not declared
 - Read: `PrivacyInfo.xcprivacy` in every bundle that holds an executable or dynamic library (app, extensions, frameworks); source for the APIs in the five categories (user defaults, file timestamps, system boot time, disk space, active keyboards); `Podfile.lock`, Swift package lock, and `ios/` folders of dependencies.
-- Fails when: an API from a category is called in the project's own code and `NSPrivacyAccessedAPITypes` has no entry for that category, or the entry has an empty or unsuitable reason list, or no `PrivacyInfo.xcprivacy` exists at all.
+- Fails when: an API from a category is called in the project's own code and `NSPrivacyAccessedAPITypes` has no entry for that category, or no `PrivacyInfo.xcprivacy` exists at all. Separately, it also fires when any declared category has an empty `NSPrivacyAccessedAPITypeReasons` array, even if no call to that category's API is seen: cite that line too (Apple: "must declare one or more approved reasons").
 - Severity: blocker. Apple privacy manifest and required reason API pages (no App Review guideline number).
 - Fix: add a dictionary with `NSPrivacyAccessedAPIType` and `NSPrivacyAccessedAPITypeReasons`. Name the candidate reason codes for the category from `sources.md` and let the owner choose; do not choose for them. Dependencies must carry their own manifest; report one that does not under STP-005.
 
@@ -34,7 +34,7 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 - Fails when: the ATT framework is called and the usage key is absent (the app crashes); or `NSPrivacyTracking` is true with no domains; or advertising or cross-company data sharing is present and no prompt exists; or any feature is blocked until tracking is allowed.
 - Severity: blocker. Guideline 5.1.2(i).
 - Fix: add the key with a specific string, call the prompt before any tracking, list the tracking domains, and keep every feature usable when the user declines tracking.
-- Deciding whether an SDK "tracks" is the owner's call. When SDKs that may share data with other companies are present and `NSPrivacyTracking` is false, do not make a finding; add to "Ask the owner": "Does <SDK name> use data for tracking as Apple defines it? `NSPrivacyTracking` is false at <file:line>."
+- Deciding whether an SDK "tracks" is the owner's call. When SDKs that may share data with other companies are present and `NSPrivacyTracking` is false, do not make a finding; add one line to "Ask the owner" that names every such SDK: "Do <SDK names> use data for tracking as Apple defines it? `NSPrivacyTracking` is false at <file:line>."
 
 ### STP-005 SDKs Apple lists as needing a privacy manifest
 - Read: `Podfile.lock`, `Package.resolved`, `pubspec.lock`, `package.json`, `Cartfile`. Read the live Apple SDK list.
@@ -44,14 +44,14 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 
 ### STP-006 Privacy label and Data safety answers against the project
 - Read: permissions (manifest and plist), SDK list, network code, login code, `PrivacyInfo.xcprivacy` `NSPrivacyCollectedDataTypes`.
-- Fails when: the project shows a data type collected (location permission with a network upload path, an account with email, contacts access, an advertising or analytics SDK) and the draft answers, an existing `PrivacyInfo.xcprivacy`, or a pasted form screenshot omit it.
+- Fails when: the project shows a data type collected (code that reads location and sends it, an account with email sent to a server, contacts read and sent, an advertising or analytics SDK) and the draft answers, an existing `PrivacyInfo.xcprivacy`, or a pasted form screenshot omit it. A permission with no code that reads or sends the data is not a row.
 - Severity: likely.
 - Output: the draft table in `templates.md`. Every row cites the project evidence. For an SDK, the row says "SDK present: copy its published data disclosure" and never states what the SDK collects.
 - Fix: complete the App Store Connect App Privacy answers and the Play Data safety form to match; record the pairing so the next update starts from it.
 
 ### STP-009 Third-party login without an equivalent option
 - Read: login screens, auth dependencies (Google, Facebook, other social login), `ios.usesAppleSignIn`, `com.apple.developer.applesignin` in the entitlements file.
-- Fails when: a third-party or social login sets up or authenticates the primary account and no other login service meeting the guideline's three limits is offered, and none of the guideline's listed exceptions applies.
+- Fails when: a third-party or social login sets up or authenticates the primary account and no other login service meeting the guideline's three conditions (limits data collection to name and email; lets the user keep the email private; does not collect interactions for advertising without consent) is offered, and none of the guideline's listed exceptions applies.
 - Severity: blocker. Guideline 4.8.
 - Fix: offer Sign in with Apple or another service that limits data to name and email, lets the user hide the email, and does not track for advertising without consent. State which exception applies if one does.
 
@@ -59,7 +59,7 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 
 ### STP-007 Digital goods paid outside the store billing
 - Read: paywall and checkout code, links opened from purchase screens, payment SDKs, the purchase/billing dependency.
-- Fails when: features, content, credits or subscriptions are unlocked by a web checkout, card form, coupon code or crypto, or a button or link sends the user to one, and no store billing path exists. Physical goods and services consumed outside the app are not this finding.
+- Fails when: features, content, credits or subscriptions are unlocked by a mechanism of the app's own (Apple 3.1.1 names "license keys, augmented reality markers, QR codes, cryptocurrencies and cryptocurrency wallets"), or a button, link or in-app webview sends the user to a payment method other than the store billing (Google Payments names "In-app webviews, buttons, links, messaging, advertisements, or other calls to action"), and no store billing path exists. Physical goods and services consumed outside the app are not this finding.
 - Severity: blocker for Google Play, and for Apple outside the United States storefront. Guideline 3.1.1 (3.1.3 exceptions, 3.1.1(a) for entitled links); Google Payments policy. On the United States storefront Apple's text does not require the entitlement for buttons, external links or calls to action (quoted in `sources.md`), so do not call a link-only case a blocker there.
 - Always add to "Ask the owner": "Which storefronts is this app released in?"
 - Fix: route the unlock through the store billing; remove the link; or name the exception that applies and where the project proves it.
@@ -67,7 +67,7 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 ### STP-008 Subscription disclosure and restore
 - Read: paywall screen, purchase code, restore code.
 - Fails when: a subscribe button is shown with no price, period or what the user gets; or purchasable items exist and no restore action is reachable; or the subscription only works on one device.
-- Severity: likely. Guideline 3.1.2(c), 3.1.1; Google Payments policy on terms and pricing.
+- Severity: likely. Guideline 3.1.2(a), 3.1.2(c), 3.1.1; Google Payments policy on terms and pricing.
 - Fix: show price, period and benefit next to the button, add a visible restore action, and prepare an expired-subscription demo account (STP-012).
 
 ### STP-010 Account deletion
@@ -79,7 +79,7 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 
 ### STP-011 Placeholder and temporary content
 - Read: UI strings, assets, config, store listing text if present, URLs.
-- Fails when: lorem ipsum, "TODO", "coming soon" on a reachable screen, sample data shown as real, a placeholder host (`example.com`), localhost or a staging URL in a link or endpoint the release build uses, empty web pages, links that cannot work. A placeholder URL that is the privacy policy link is reported here, not under STP-019. One block per rule; cite every placeholder line in it.
+- Fails when: lorem ipsum, "TODO", "coming soon" on a reachable screen, sample data shown as real, a placeholder host (`example.com`), localhost or a staging URL in a link or endpoint the release build uses, empty web pages, links that cannot work. A placeholder URL that is the privacy policy link is reported here, not under STP-019.
 - Severity: likely. Guideline 2.1(a) ("fully functional URLs").
 - Fix: replace or remove; hide unfinished screens behind code that does not ship.
 
@@ -108,13 +108,13 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 - Fails when: the target is below the number the live page requires for new apps and updates on today's date.
 - Severity: blocker. Google Play target API level requirement.
 - Fix: raise the target and read the behaviour-change list for each version crossed.
-- Which number to use: read the live page first. If it cannot be fetched, use the values in `sources.md` and print their fetch date (2026-12-05). If today is after 2027-08-31 and the live page could not be fetched, do not report a finding: report "not checked: requirement may have changed".
+- Which number to use: read the live page first. If it cannot be fetched, use the values in `sources.md` and print their fetch date (2026-12-05). If today is after 2027-08-31 and the live page could not be fetched, do not report a finding: report "not checked: requirement may have changed". That date is this skill's own one-year staleness limit, not a Google date.
 
 ### STP-015 Restricted permissions
 - Read: `AndroidManifest.xml` and any manifest from dependencies after merge if visible, `app.json` `android.permissions`.
 - Fails when: `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `MANAGE_EXTERNAL_STORAGE`, SMS or call-log permissions, or `QUERY_ALL_PACKAGES` is declared and the app's core function does not need it, or a system picker would do.
 - Severity: likely. Google Play permissions policy (needs a Play Console declaration).
-- Fix: switch to a system picker or targeted query; or remove with `tools:node="remove"` / `android.blockedPermissions`; or prepare the declaration.
+- Fix: switch to a system picker or targeted query; or remove it (in Expo, list it in `android.blockedPermissions`); or submit the Play Console declaration, which Google requires for `MANAGE_EXTERNAL_STORAGE` and the other permissions named on the page.
 
 ### STP-016 Background location
 - Read: manifest for `ACCESS_BACKGROUND_LOCATION`, iOS plist for `NSLocationAlwaysAndWhenInUseUsageDescription`, background modes, location code.

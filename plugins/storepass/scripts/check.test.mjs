@@ -164,7 +164,7 @@ test("sources.md carries the required reason codes for the five API categories",
   for (const k of ["FileTimestamp", "SystemBootTime", "DiskSpace", "ActiveKeyboards", "UserDefaults"]) assert.ok(src.includes(`NSPrivacyAccessedAPICategory${k}`), k);
 });
 
-test("every quoted guideline phrase in rejections.md and rules.md that is in quotes also appears in sources.md", () => {
+test("every long quoted phrase in rejections.md also appears in sources.md", () => {
   const sources = text(join(REFS, "sources.md"));
   for (const f of ["rejections.md"]) {
     const src = text(join(REFS, f));
@@ -184,4 +184,69 @@ test("STP-012 is ask-only and expected counts match the summary line", () => {
   const askBlock = exp.split("## Ask the owner")[1].split("## Not reported")[0];
   const asks = askBlock.split("\n").filter((l) => l.startsWith("- ")).length;
   assert.ok(exp.includes(`Storepass: ${count("blocker")} blocker, ${count("likely")} likely, ${count("advice")} advice, ${asks} to confirm.`));
+});
+
+test("block rule, definitions and placeholders are stated the same way everywhere", () => {
+  const templates = text(join(REFS, "templates.md"));
+  const rules = text(join(REFS, "rules.md"));
+  const skill = text(join(SKILL_DIR, "SKILL.md"));
+  assert.ok(templates.includes("One block per rule id. Cite every root line inside that block"));
+  assert.ok(!/one block per root location/i.test(templates + rules + skill));
+  assert.ok(!/One block per rule; cite/.test(rules));
+  const exp = text(join(ROOT, "examples", "expected", "findings.md"));
+  const ids = [...exp.matchAll(/^### (STP-\d{3})\s/gm)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, "expected has two blocks for one rule id");
+  assert.match(sections(rules).get("STP-001").join("\n"), /a dependency listed in a manifest that no source file imports is not use/i);
+  assert.ok(!/The reverse also counts/.test(rules));
+  for (const f of [templates, skill]) assert.ok(/not listed under "Ask the owner"/.test(f), "placeholders rule missing");
+  assert.ok(/this skill's own/i.test(sections(rules).get("STP-014").join("\n")));
+  assert.ok(/this skill's own/i.test(skill));
+});
+
+test("STP-003 empty reason list fires on its own and the expected block cites it", () => {
+  const rule = sections(text(join(REFS, "rules.md"))).get("STP-003").join("\n");
+  assert.ok(/empty `NSPrivacyAccessedAPITypeReasons` array, even if no call/.test(rule));
+  const exp = text(join(ROOT, "examples", "expected", "findings.md"));
+  assert.ok(exp.includes("ios/Planted/PrivacyInfo.xcprivacy:17"));
+  const manifest = text(join(PLANTED, "ios", "Planted", "PrivacyInfo.xcprivacy")).split("\n");
+  assert.ok(manifest[16].includes("<array/>") && manifest[14].includes("DiskSpace"));
+});
+
+test("STP-004 Ask line names every pod in Podfile.lock; STP-006 does not treat an unused permission as data", () => {
+  const exp = text(join(ROOT, "examples", "expected", "findings.md"));
+  const ask = exp.split("## Ask the owner")[1].split("## Not reported")[0].split("\n").filter((l) => l.startsWith("- STP-004"));
+  assert.equal(ask.length, 1);
+  const pods = [...text(join(PLANTED, "ios", "Podfile.lock")).matchAll(/^  - (\w+) \(/gm)].map((m) => m[1]);
+  assert.ok(pods.length >= 4);
+  for (const pod of pods) assert.ok(ask[0].includes(pod), `Ask line misses ${pod}`);
+  const b = exp.split(/^### /m).find((x) => x.startsWith("STP-006"));
+  assert.ok(b.includes("Location is not a row"));
+  assert.ok(!/row[s]? for Precise location/.test(b));
+  const imports = walk(join(PLANTED, "src")).map((p) => text(p)).join("\n") + walk(join(PLANTED, "ios")).map((p) => text(p)).join("\n");
+  assert.ok(!/expo-location/.test(imports), "planted source must not import expo-location");
+});
+
+test("claims carry their quotes in sources.md and the invented ones are gone", () => {
+  const src = text(join(REFS, "sources.md"));
+  const need = [
+    "license keys, augmented reality markers, QR codes, cryptocurrencies and cryptocurrency wallets",
+    "the login service limits data collection to the user's name and email address;",
+    "does not collect interactions with your app for advertising purposes without consent.",
+    "Apps that still request the MANAGE_EXTERNAL_STORAGE permission must submit a Play Console declaration",
+    "the bundle that includes the executable or dynamic library needs to include a privacy manifest file",
+    "Subscriptions must work on all of the user's devices where the app is available.",
+    "Be sure to include in your video the prominent disclosure dialog that gets shown to users.",
+    "Recommended video length: 30 seconds or shorter.",
+    "You can temporarily proceed with app and Data safety form updates by clearing your responses to the Data deletion questions.",
+  ];
+  for (const q of need) assert.ok(src.includes(q), `missing quote: ${q}`);
+  assert.ok(!src.includes("naming the feature is"));
+  const rules = text(join(REFS, "rules.md"));
+  assert.ok(!/coupon code or crypto/.test(rules));
+  assert.ok(!/tools:node/.test(rules));
+  assert.ok(/Guideline 3\.1\.2\(a\)/.test(sections(rules).get("STP-008").join("\n")));
+  assert.ok(!/information needed/i.test(text(join(REFS, "rejections.md"))));
+  assert.ok(!/Settings > Account/.test(text(join(REFS, "templates.md"))));
+  assert.ok(!/Two things only the owner knows/.test(text(join(ROOT, "README.md"))));
+  assert.ok(/where the tool supports skill commands/.test(text(join(ROOT, "README.md"))));
 });

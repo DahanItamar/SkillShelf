@@ -67,7 +67,7 @@ Output order: scope and files read, findings, "Ask the owner" (facts that live i
 
 ## Proof scenario
 
-[`examples/planted/`](examples/planted/) is a small Expo project with native iOS and Android files and 15 planted problems: a missing camera key, two vague location strings, undeclared required-reason APIs, an ATT call with no usage key, four SDKs Apple lists, an empty collected-data array, a web checkout for a subscription with no price and no restore, Google and Facebook login with no Sign in with Apple, no account deletion, lorem ipsum with a placeholder privacy link, a low target API level, SMS and storage permissions, background location, and components with an intent filter and no `exported`. Two things only the owner knows are listed as questions.
+[`examples/planted/`](examples/planted/) is a small Expo project with native iOS and Android files and 15 planted problems: a missing camera key, two vague location strings, undeclared required-reason APIs, an ATT call with no usage key, four SDKs Apple lists, an empty collected-data array, a web checkout for a subscription with no price and no restore, Google and Facebook login with no Sign in with Apple, no account deletion, lorem ipsum with a placeholder privacy link, a low target API level, SMS and storage permissions, background location, and components with an intent filter and no `exported`. Four questions only the owner can answer are listed (tracking SDKs, storefronts, reviewer access, last build numbers).
 
 [`examples/expected/findings.md`](examples/expected/findings.md) is the expected report. **It was written by hand from reading the files, not recorded from a model run.** A real run can differ in wording and order.
 
@@ -96,7 +96,7 @@ Other agents (Codex, Cursor, GitHub Copilot, Gemini CLI) load `skills/storepass`
 /storepass ios/ android/
 ```
 
-Or say "check this build before I submit", or paste a rejection message.
+The slash command is where the tool supports skill commands. Or say "check this build before I submit", or paste a rejection message.
 
 ## Limits
 

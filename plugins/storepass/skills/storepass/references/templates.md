@@ -23,7 +23,7 @@ Finding block:
 
 Counting: `<b>`, `<l>` and `<a>` count finding blocks by their severity. `<o>` counts the lines under "Ask the owner", one per question. Advice lines inside a block (for example the Sign in with Apple token line under STP-010) are not counted. "Not checked" items are listed but not counted.
 
-One block per rule id and root location: the root location is the line where the defect starts (the call, the key, the permission, the string). Other lines that show the same defect are cited inside that block, not given their own. The same line caught by two different rules gets one block per rule. Quote the line, not the file. A rule that could not be checked because a file is missing goes in "Ask the owner" with the file named. No score or percentage.
+One block per rule id. Cite every root line inside that block; do not open a second block for the same rule. A line caught by two different rules appears in one block for each rule. Quote the line, not the file. A rule that could not be checked because a file is missing goes in "Ask the owner" with the file named. No score or percentage.
 
 ## Reviewer notes draft
 
@@ -43,11 +43,11 @@ How to reach each feature:
 2. <feature name>: <path>
 Features that need hardware, a location or a membership: <what, and how the reviewer can still see them>
 In-app purchase items: <item names and where they appear; reason if one cannot be reached>
-Account deletion: Settings > Account > Delete account.
+Account deletion: <path to the delete action>
 Third-party services used for core features: <list>
 ```
 
-Fill the paths from the screens and routes the project defines. If a path cannot be derived from the code, leave the placeholder and list it under "Ask the owner".
+Fill the paths from the screens and routes the project defines. If a path cannot be derived from the code, leave the placeholder in the draft. Reviewer-notes placeholders are not listed under "Ask the owner" and are not counted.
 
 ## Privacy answers draft
 
@@ -62,7 +62,7 @@ Rules for the table: a row for a data type the project does not show is not adde
 
 ## Background location declaration (Google Play)
 
-Write for the owner to paste. Steps from the Google page: describe the feature that needs location while the app is not in use; why foreground location is not enough; the prominent disclosure dialog text shown before the permission; a link to a short video (30 seconds or shorter is recommended) that shows the feature, the disclosure dialog and the steps to reach and enable the feature. Leave the video link as `<VIDEO_LINK>`.
+Write for the owner to paste, from what the Google page asks for (quotes in `sources.md`): the details on location usage the console asks for, the feature that needs location while the app is not in use, and a link to a short video that shows the prominent disclosure dialog and the steps to reach and enable the feature (the page recommends 30 seconds or shorter). If background location is not important to core functionality, the page says to remove it or use foreground location; say so first. Leave the video link as `<VIDEO_LINK>`.
 
 ## After a rejection
 

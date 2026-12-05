@@ -23,14 +23,14 @@ Read `references/rules.md`. It holds the 19 checks (STP-001 to STP-019): what to
 - Search the whole project for the shapes in each rule, then read each hit and its caller in full before reporting. A search hit is a candidate, never a finding.
 - A finding needs file:line evidence from this project. If the answer is only in a store console (privacy answers, demo account, last uploaded build number, in-app purchase setup, storefronts), put it under "Ask the owner" with the exact question. STP-012 is always an "Ask the owner" line, never a finding.
 - Dependency SDKs: read lock files and manifests. For the Apple privacy-manifest SDK list (STP-005), read the live Apple page named in `sources.md`; if it cannot be fetched, say so and report that check as not done.
-- Policy dates and levels (STP-014) change. Compare today's date with the live page named in `sources.md`; if it cannot be fetched, use the fetched values in `sources.md` and print their fetch date. If today is after 2027-08-31 and the live page could not be fetched, report "not checked: requirement may have changed" instead of a finding.
+- Policy dates and levels (STP-014) change. Compare today's date with the live page named in `sources.md`; if it cannot be fetched, use the fetched values in `sources.md` and print their fetch date. If today is after 2027-08-31 (this skill's own staleness limit) and the live page could not be fetched, report "not checked: requirement may have changed" instead of a finding.
 - Severity is exactly the word in the rule. Do not raise a rule to blocker because the project looks unfinished.
 
 ### 4. Write the report
 Use the report format in `references/templates.md`: scope, findings (blockers first), ask the owner, reviewer notes draft, privacy answers draft, one summary line. No score, no percentage, no "will pass" promise. With no findings, print: `Storepass: no findings in scope. <n> checks run, <m> not checked (listed above). This is a reading of the project, not a promise of approval.`
 
 ### 5. Reviewer notes
-Draft the notes from `references/templates.md`. Use placeholders for demo account fields. Fill steps to each feature from the project's real screens and routes; leave a placeholder where the path cannot be derived and list it under "Ask the owner". New features in this version come from the diff or changelog if present; otherwise ask.
+Draft the notes from `references/templates.md`. Use placeholders for demo account fields. Fill steps to each feature from the project's real screens and routes; leave a placeholder where the path cannot be derived. Placeholders stay in the reviewer-notes draft only; they are not listed under "Ask the owner" and are not counted. New features in this version come from the diff or changelog if present; otherwise leave a placeholder.
 
 ### 6. Privacy answers draft
 Build the table in `references/templates.md` from project evidence only (permissions, SDKs found, network and login code). Never state what an SDK collects; point to its vendor disclosure. Say these are drafts for the owner to confirm in the store consoles.

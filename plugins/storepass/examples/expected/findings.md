@@ -19,7 +19,7 @@ Each heading is `id  severity  file:line`. The `Anchor` text must appear on that
 ### STP-003  blocker  ios/Planted/Settings.swift:5
 - Anchor: `UserDefaults`
 - Guideline: privacy manifest, required reason API
-- Why: `UserDefaults` here and `.modificationDate` at line 10 are required-reason APIs. `PrivacyInfo.xcprivacy` declares only the disk space category, and with an empty reason list (line 17).
+- Why: `UserDefaults` here and `.modificationDate` at line 10 are required-reason APIs. `PrivacyInfo.xcprivacy` declares only the disk space category, and with an empty reason list (`ios/Planted/PrivacyInfo.xcprivacy:17`), which also fires on its own.
 
 ### STP-004  blocker  ios/Planted/Tracking.swift:4
 - Anchor: `requestTrackingAuthorization`
@@ -34,7 +34,7 @@ Each heading is `id  severity  file:line`. The `Anchor` text must appear on that
 ### STP-006  likely  ios/Planted/PrivacyInfo.xcprivacy:9
 - Anchor: `NSPrivacyCollectedDataTypes`
 - Guideline: App Privacy details, Play Data safety
-- Why: the collected data array is empty while the project asks for precise location (`AndroidManifest.xml:2`), creates accounts with an email (`src/auth.ts:2`) and includes Google, Facebook and OneSignal SDKs. Output a draft table with rows for Precise location, Email address (Personal info) and the three SDKs, the SDK rows saying "copy the vendor's disclosure".
+- Why: the collected data array is empty while the project sends an email address to its own server (`src/auth.ts:2`) and includes Google, Facebook and OneSignal SDKs (`ios/Podfile.lock`). Output a draft table with a row for Email address (Personal info) and a row per SDK, the SDK rows saying "copy the vendor's disclosure". Location is not a row: `ACCESS_FINE_LOCATION` at `AndroidManifest.xml:2` has no code that reads or sends location.
 
 ### STP-007  blocker  src/Paywall.tsx:7
 - Anchor: `Linking.openURL`
@@ -82,7 +82,7 @@ Each heading is `id  severity  file:line`. The `Anchor` text must appear on that
 - Why: the activity (and the receiver at line 13) have an intent filter and no `android:exported`.
 
 ## Ask the owner
-- STP-004: do Facebook sign-in, OneSignal or the other SDKs in `ios/Podfile.lock` use data for tracking as Apple defines it? `NSPrivacyTracking` is false at `ios/Planted/PrivacyInfo.xcprivacy:6`.
+- STP-004: do FBSDKCoreKit, FBSDKLoginKit, GoogleSignIn and OneSignal (`ios/Podfile.lock`) use data for tracking as Apple defines it? `NSPrivacyTracking` is false at `ios/Planted/PrivacyInfo.xcprivacy:6`.
 - STP-007: which storefronts is the app released in? The checkout link is a blocker outside the United States storefront on Apple and on Google Play.
 - STP-012: the app needs sign-in (`src/auth.ts:1`). Which demo account will the reviewer use, does it have an expired-subscription state to test, is the back end running during review?
 - STP-018: `versionName` 2.0.0 with `versionCode` 1 and build number 1; the project has no history to show a reused value. What were the last uploaded build number and `versionCode`?

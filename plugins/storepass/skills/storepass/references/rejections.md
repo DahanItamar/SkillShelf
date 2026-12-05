@@ -6,7 +6,7 @@ Match by the guideline number in the message first. Use the quoted lines to conf
 |---|---|---|---|
 | "to specify why the app is requesting access to the user's camera" (Apple forums, thread 113646), or any "purpose string" text | 5.1.1 (ii) | STP-001, STP-002 | Name the feature and what the app does with the data, one sentence, per resource. Check the key exists for every resource the code or an SDK touches. |
 | "The app uses a third-party login service like Google or Facebook, but does not appear to offer an equivalent login option with Sign in with Apple." (Apple forums, thread 765145) | 4.8 | STP-009 | Add an equivalent login service meeting the three limits, or state which listed exception applies. |
-| Mentions demo account, credentials, sign-in failed, "information needed" | 2.1(a) | STP-012 | Working credentials in App Review Information, back end on, authentication code in Notes, extra accounts per role, an expired-subscription account if subscriptions exist. |
+| Mentions demo account, credentials or a failed sign-in | 2.1(a) | STP-012 | Working credentials in App Review Information, back end on, authentication code in Notes, extra accounts per role, an expired-subscription account if subscriptions exist. |
 | Placeholder text, empty site, crash, broken link | 2.1(a) | STP-011 | Replace placeholders, test the release build on a device, fix URLs. |
 | In-app purchases not found or not working | 2.1(b) | STP-008 | Make every configured item reachable, or explain why not in the review notes. |
 | New feature not described, generic notes | 2.3.1(a) | none (reviewer notes) | Rewrite the notes with specific features and paths. |

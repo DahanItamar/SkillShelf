@@ -20,12 +20,13 @@ Guidelines: https://developer.apple.com/app-store/review/guidelines/
 - https://developer.apple.com/help/app-review/guideline-reference/5-1-1-purpose-strings : "A purpose string that only restates the name of the resource, or promises a general benefit without saying what your app actually does, doesn't meet the requirement."
 - Same page, insufficient examples: "To use location." and "Your data will be used to provide a better experience." Clear example: "The app uses location data to determine the recommended route to your destination and provide turn-by-turn directions."
 - Same page: "Write a separate purpose string for every protected resource your app requests." and "Yes. If your app supports localizations for a global audience, you must provide localized purpose strings."
-- How it fails in practice: https://developer.apple.com/forums/thread/113646 (title "App Store Rejection: Camera Access Message (Guideline 5.1.1 - Legal - Privacy - Data Collection and Storage)"); Apple's wording as quoted by the poster: "to specify why the app is requesting access to the user's camera". The poster reports several fairly long camera strings rejected and a short one approved, so length is not the test; naming the feature is.
+- How it fails in practice: https://developer.apple.com/forums/thread/113646 (title "App Store Rejection: Camera Access Message (Guideline 5.1.1 - Legal - Privacy - Data Collection and Storage)"); Apple's wording as quoted by the poster: "to specify why the app is requesting access to the user's camera". The poster reports several fairly long camera strings rejected and a short one approved, so the thread does not show a length rule.
 
 ### STP-003 Required reason API used, not declared in the privacy manifest
 - https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api : "Starting May 1, 2024, apps that don't describe their use of required reason API in their privacy manifest file aren't accepted by App Store Connect."
 - Same page: "If you use the API in your third-party SDK's code, then you need to report the API in your third-party SDK's privacy manifest file."
 - Same page: "Your app or third-party SDK must declare one or more approved reasons that accurately reflect your use of each of these APIs"
+- Same page: "For each executable or dynamic library in an app that uses a required reason API, the bundle that includes the executable or dynamic library needs to include a privacy manifest file that reports the API."
 - https://developer.apple.com/documentation/bundleresources/privacy-manifest-files : "named `PrivacyInfo.xcprivacy`" and "By default, the file is named `PrivacyInfo.xcprivacy`; this is the required file name for bundled privacy manifests."
 - Category keys and the APIs behind them: https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype lists `NSPrivacyAccessedAPICategoryFileTimestamp`, `NSPrivacyAccessedAPICategorySystemBootTime`, `NSPrivacyAccessedAPICategoryDiskSpace`, `NSPrivacyAccessedAPICategoryActiveKeyboards`, `NSPrivacyAccessedAPICategoryUserDefaults`. APIs named there: file timestamps (`creationDate`, `modificationDate`, `fileModificationDate`, `contentModificationDateKey`, `creationDateKey`, `stat`, `fstat`, `lstat`, `getattrlist`), system boot time (`systemUptime`, `mach_absolute_time()`), disk space (`volumeAvailableCapacityKey`, `volumeTotalCapacityKey`, `systemFreeSize`, `systemSize`, `statfs`, `statvfs`), user defaults (`UserDefaults`).
 - Reason codes, copied from the same page. The skill never picks one for the user; it names the candidates and the owner confirms which is true.
@@ -61,6 +62,7 @@ Guidelines: https://developer.apple.com/app-store/review/guidelines/
 - https://support.google.com/googleplay/android-developer/answer/13323374 (SDK Requirements): "All developers must complete a clear and accurate Data safety section for every app" and "you are responsible for ensuring that their third-party code and practices do not cause your app to violate"
 
 ### STP-007 Digital goods paid outside the store billing
+- Guideline 3.1.1: "Apps may not use their own mechanisms to unlock content or functionality, such as license keys, augmented reality markers, QR codes, cryptocurrencies and cryptocurrency wallets, etc."
 - Guideline 3.1.1: "If you want to unlock features or functionality within your app, (by way of example: subscriptions, in-game currencies, game levels, access to premium content, or unlocking a full version), you must use in-app purchase."
 - Guideline 3.1.3 intro: "Apps in this section cannot, within the app, encourage users to use a purchasing method other than in-app purchase, except for apps on the United States storefront and as set forth in 3.1.1(a) and 3.1.3(a)."
 - Guideline 3.1.1(a): "These entitlements are not required for developers to include buttons, external links, or other calls to action in their United States storefront apps." (3.1.3(a) repeats this for Reader apps.) Guideline 3.1.3 intro: "except for apps on the United States storefront".
@@ -79,6 +81,7 @@ Guidelines: https://developer.apple.com/app-store/review/guidelines/
 - RevenueCat: https://www.revenuecat.com/blog/growth/the-ultimate-guide-to-app-store-rejections : "App Review can be very strict about ensuring that these are both prominent and legible in a paywall design."
 
 ### STP-009 Third-party login without an equivalent option
+- Guideline 4.8 conditions: "the login service limits data collection to the user's name and email address;" "the login service allows users to keep their email address private as part of setting up their account; and" "the login service does not collect interactions with your app for advertising purposes without consent."
 - Guideline 4.8: "Apps that use a third-party or social login service (such as Facebook Login, Google Sign-In, Log in with X, Sign In with LinkedIn, Login with Amazon, or WeChat Login) to set up or authenticate the user's primary account with the app must also offer as an equivalent option another login service with the following features:"
 - Same guideline, exceptions include: "Your app exclusively uses your company's own account setup and sign-in systems." and "Your app is an education, enterprise, or business app that requires the user to sign in with an existing education or enterprise account."
 - How it fails: https://developer.apple.com/forums/thread/765145 : "The app uses a third-party login service like Google or Facebook, but does not appear to offer an equivalent login option with Sign in with Apple." and "Note that Sign in with Apple meets the requirements specified in guideline 4.8." The thread has no answer from Apple on what else counts.
@@ -119,10 +122,11 @@ Guidelines: https://developer.apple.com/app-store/review/guidelines/
 - Same page: "Existing apps must target Android 15 (API level 35) or higher to remain available to new users on devices running Android OS higher than your app's target API level."
 - Same page, where to read it: "you can confirm or change the current value of `targetSdkVersion` in your app's Gradle file ... Alternatively, you can use the `android:targetSdkVersion` attribute in the manifest file"
 - Expo: https://docs.expo.dev/versions/latest/sdk/build-properties/ : `android.targetSdkVersion`: "Override the default `targetSdkVersion` version number in **build.gradle**."
-- Also check the Play Console Help twin, https://support.google.com/googleplay/android-developer/answer/11926878 (same dates). The date table moves every year: always compare today's date with the live page.
+- Also check the Play Console Help twin, https://support.google.com/googleplay/android-developer/answer/11926878 (same dates). The date table moves every year: always compare today's date with the live page. The 2027-08-31 limit in the rule is this skill's own, not Google's.
 
 ### STP-015 Restricted Android permissions
 - https://support.google.com/googleplay/android-developer/answer/9888170 : "Apps that target Android 13 or higher (API level 33+) may only request the READ_MEDIA_IMAGES and READ_MEDIA_VIDEO permissions if system pickers (like the Android Photo Picker) are not sufficient for your app to provide core functionality."
+- Same page: "Apps that still request the MANAGE_EXTERNAL_STORAGE permission must submit a Play Console declaration to demonstrate access needs for device storage and why alternatives would not suffice."
 - Same page: "Apps that target Android 11 or higher (API level 30+) may only request the MANAGE_EXTERNAL_STORAGE permission if platform intents (like Storage Access Framework), are not sufficient for your app to provide core functionality."
 - Same page: "Your app must be the designated default handler for SMS, Phone, or Assistant to request these permissions." and "This includes placeholder text in the manifest."
 - Same page: "You may not use QUERY_ALL_PACKAGES if your app can operate with a more targeted scoped package visibility declaration"
@@ -133,6 +137,12 @@ Guidelines: https://developer.apple.com/app-store/review/guidelines/
 - Same page: "If your app bundle or APK targets Android 10 or newer (SDK level 29 or higher) and contains ACCESS_BACKGROUND_LOCATION permission in the manifest, you'll be directed to complete details on location usage." and a required video: "Provide a link to a short video that clearly demonstrates the location-based feature being used in your app" and "Recommended video length: 30 seconds or shorter."
 - Apple: https://developer.apple.com/documentation/bundleresources/information-property-list/nslocationalwaysandwheninuseusagedescription : "Use this key if your iOS app accesses location information while running in the background. If your app only needs location information when in the foreground, use NSLocationWhenInUseUsageDescription instead."
 - Guideline 5.1.5: "Use Location Services in your app only when it is directly relevant to the features and services provided by the app."
+
+### Background location declaration (output section, templates.md)
+- https://support.google.com/googleplay/android-developer/answer/9799150 : "If your app bundle or APK targets Android 10 or newer (SDK level 29 or higher) and contains ACCESS_BACKGROUND_LOCATION permission in the manifest, you'll be directed to complete details on location usage."
+- Same page: "Be sure to include in your video the prominent disclosure dialog that gets shown to users." and "It also needs to show the steps necessary to encounter and enable this feature in-app."
+- Same page: "If you use location in the background of your app, you must communicate this clearly to users both in your app and on its store listing page."
+- Same page: "If your app requests access to the location in the background but it's not important to the app's core functionality, you must remove it from your app and/or implement location access in the foreground"
 
 ### STP-017 Exported components
 - https://developer.android.com/google/play/requirements/target-sdk : "If your app contains activities, services, or broadcast receivers that use intent filters, you must explicitly declare the android:exported attribute for these components." (listed under "Migrate from Android 11 (API level 30) to Android 12 (API level 31)")
