@@ -96,6 +96,18 @@ jobs:
         working-directory: plugins/truthpath
         run: node --test scripts/check.test.mjs
 
+  storepass-check:
+    name: storepass / maintainer check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Maintainer check
+        working-directory: plugins/storepass
+        run: node --test scripts/check.test.mjs
+
   portability:
     name: portability / every SKILL.md is valid
     runs-on: ubuntu-latest

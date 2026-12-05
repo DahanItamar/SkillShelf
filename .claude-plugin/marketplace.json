@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "skillshelf",
-  "description": "Standalone AI coding skills: Regwise, Edgecase, Blueprint, Showcase, Casebook, Truthpath. Open Agent Skills format.",
+  "description": "Standalone AI coding skills: Regwise, Edgecase, Blueprint, Showcase, Casebook, Truthpath, Storepass. Open Agent Skills format.",
   "owner": {
     "name": "Itamar Dahan",
     "url": "https://github.com/DahanItamar"
@@ -145,6 +145,32 @@
         "ai-generated-code",
         "code-review",
         "diff"
+      ]
+    },
+    {
+      "name": "storepass",
+      "displayName": "Storepass",
+      "source": "./plugins/storepass",
+      "description": "Read-only pre-submission check for App Store and Google Play review. Reads the real project (iOS, Android, Expo, React Native, Flutter, Capacitor, Unity) and reports findings with stable STP ids, the official guideline number, severity and file:line evidence, then drafts reviewer notes and privacy-form answers, and maps a rejection message to its guideline and fix. Every rule cites an official page.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Itamar Dahan",
+        "url": "https://github.com/DahanItamar"
+      },
+      "homepage": "https://github.com/DahanItamar/SkillShelf/tree/main/plugins/storepass",
+      "license": "MIT",
+      "category": "review",
+      "keywords": [
+        "app-store",
+        "google-play",
+        "app-review",
+        "ios",
+        "android",
+        "react-native",
+        "expo",
+        "flutter",
+        "privacy-manifest",
+        "submission"
       ]
     }
   ]

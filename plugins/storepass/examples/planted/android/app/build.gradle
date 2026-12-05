@@ -1,0 +1,10 @@
+android {
+    namespace "com.example.pantry"
+    defaultConfig {
+        applicationId "com.example.pantry"
+        minSdkVersion 24
+        targetSdkVersion 34
+        versionCode 1
+        versionName "2.0.0"
+    }
+}
