@@ -60,7 +60,7 @@ Output order: a scope line, the inventory table with the mutation and its result
 
 ## Proof scenario
 
-[`examples/planted/`](examples/planted/) is a small JavaScript module with eleven behaviours and ten tests, run with `node:test` and no packages. Nine tests pass and one is skipped, so a coverage report would look healthy. Two behaviours are really pinned. Nine findings are planted, and each maps to a pattern with a source:
+[`examples/planted/`](examples/planted/) is a small JavaScript module with twelve behaviours and ten tests, run with `node:test` and no packages. Nine tests pass and one is skipped, so a coverage report would look healthy. Two behaviours are really pinned. Nine findings are planted, and each maps to a pattern with a source:
 
 | Line in `test/orders.test.mjs` | Planted | Pattern |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ The quote behind each pattern, as the page read on 2026-12-05:
 
 Two tests are decoys that must not be reported: the free-shipping boundary at 100 and the no-coupon total, both asserted against literals.
 
-The expected report is [`examples/expected/planted.md`](examples/expected/planted.md): 2 pinned, 3 weak and 6 unpinned behaviours, 7 required and 2 recommended findings. It was written by hand. **Every mutation in it was then applied to the code and the suite was run**: the maintainer check confirms that each mutation the report calls caught makes the suite fail at the cited line, and each one it calls surviving leaves the suite green. No model was run on this example.
+The expected report is [`examples/expected/planted.md`](examples/expected/planted.md): 2 pinned, 3 weak and 7 unpinned behaviours, 7 required and 2 recommended findings. It was written by hand. **Every mutation in it was then applied to the code and the suite was run**: the maintainer check confirms that each mutation the report calls caught makes the suite fail at the cited line, and each one it calls surviving leaves the suite green. No model was run on this example.
 
 ## Install
 
@@ -137,7 +137,7 @@ into the tool's skills directory. `/vacuous` is Claude Code sugar, because a ski
 In other tools the skill triggers from its description, or by asking, for example "run vacuous on the tests in src/".
 
 To confirm the install, ask it about the planted sample: `/vacuous examples/planted` or "run vacuous on examples/planted".
-You should get eleven behaviours and findings VAC-001 to VAC-009, as in the expected report.
+You should get twelve behaviours and findings VAC-001 to VAC-009, as in the expected report.
 
 ## Usage
 

@@ -1,4 +1,4 @@
-Scope: diff of 3 files (npm, Python, JSON config); 9 references extracted
+Scope: diff of 3 files (JSON config, npm, Python); base HEAD; 9 references extracted
 
 ### EXT-001 [suspicious] package.json:12 package axois
 - Code: `"axois": "^1.0.0",`
@@ -45,11 +45,11 @@ Scope: diff of 3 files (npm, Python, JSON config); 9 references extracted
 
 Verified:
 
-| Reference | Kind | Evidence |
-|---|---|---|
-| `npm ci` | cli | evidence/npm-ci-help.txt:4 (recorded help, in the repository before the change) |
-| `npm test` | cli | package.json:7 (scripts.test, as it was before the change) |
-| `timeoutMs` | config-key | config/app.schema.json:9 (schema, in the repository before the change) |
+| Reference | Kind | Used at | Evidence |
+|---|---|---|---|
+| `timeoutMs` | config-key | app.config.json:6 | config/app.schema.json:9 (schema, in the repository before the change) |
+| `npm ci` | cli | package.json:8 | evidence/npm-ci-help.txt:4 (recorded help, in the repository before the change) |
+| `npm test` | cli | package.json:8 | package.json:7 (scripts.test, as it was before the change) |
 
 Not checked:
 - src/report.py:14 api-symbol requests.Session: requests is declared in requirements.txt but its sources are not installed here, so the symbol cannot be read.

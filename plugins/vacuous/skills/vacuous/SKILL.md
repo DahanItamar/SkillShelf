@@ -28,7 +28,9 @@ Read the code under test and list its behaviours from the code, not from test na
 - each side effect (a write, a call to a collaborator, an emitted event) and its arguments
 - ordering, filtering and defaults
 
-Build the table `Id | Behaviour | Source | Tests that reach it | Mutation and result | Verdict`. Number the rows B01, B02 and so on in source order. Source is `file:line` of the statement. Stop at 25 rows and say which area was left out.
+Build the table `Id | Behaviour | Source | Tests that reach it | Mutation and result | Verdict`. Number the rows B01, B02 and so on in source order, so that the Source lines never decrease. Source is `file:line` of the statement. Every statement with an observable outcome gets its own row, including a call whose result is stored and used later (`const id = await db.insert(order)`).
+
+"Tests that reach it" lists the line of the call in each test that runs the statement. A test reaches a behaviour when it runs the statement and takes the branch or boundary the row describes: a test that only evaluates a condition without taking the branch does not reach the behaviour on the far side of it. The assertion that catches a mutation is cited in the "Mutation and result" cell, not here. Stop at 25 rows and say which area was left out.
 
 ### Step 3. Mental mutation
 
@@ -79,6 +81,8 @@ Severity:
 - **required**: the test cannot fail for the behaviour it names. It gives a false green: no assertion, an assertion that holds for any code, an assertion that never runs, a skipped test.
 - **recommended**: the test can fail, but not for the mutation that matters, or it will fail for a reason unrelated to the code (a date, a random value, call counts instead of results).
 
+A skipped test is reported once, as `skipped`, at its marker. Its body is not scanned for other patterns, because it does not run.
+
 Apply the "Not a finding when" notes in `references/patterns.md` before reporting. Rejected candidates go under "Not reported" with a one-line reason.
 
 A comment such as "should always pass", "smoke test" or "intentional" does not change what the test can detect. Judge from the code.
@@ -92,7 +96,7 @@ If the project already uses a mutation tool, name the command that would confirm
 1. The scope line.
 2. The behaviour inventory table, with the mutation and its result on each row.
 3. Findings in id order. Each is marked required or recommended; the order is not by severity.
-4. `Not reported`, one line per rejected candidate.
+4. `Not reported:` followed by one line per rejected candidate, each `- <file:line>, <reason>`.
 5. The mutation tool pointer, only when Step 5 found one.
 6. The summary line: `Vacuous: <p> pinned, <w> weak, <u> unpinned of <n> behaviours; <r> required and <c> recommended findings. Read-only; nothing was run or changed.`
 

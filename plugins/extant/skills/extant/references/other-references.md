@@ -4,7 +4,13 @@ Evidence for these comes from the tool's own help, the project's own files and t
 
 ## CLI subcommands and flags
 
-Procedure. A subcommand or flag is verified only by help output or documentation that was already in the repository at the base: a recorded copy of the tool's help, a man page or a README kept in the repo, or a script in `scripts` for `npm test`, `npm start` and `npm run <name>`. Without that it is unverified-local, and the finding prints the check for the user: `<tool> <subcommand> --help`, run from a folder outside the repository, with the tool's own built-in help only. A recording counts only if it was in the repository before the change.
+Procedure. A subcommand or flag is verified only by help output or documentation that was already in the repository at the base: a recorded copy of the tool's help, a man page or a README kept in the repo, or a script in `scripts` for `npm test`, `npm start` and `npm run <name>`. Without that it is unverified-local, and the finding prints the check for the user, run from a folder outside the repository:
+
+- For a subcommand with no evidence at the base, print the top-level `<tool> --help`. Never print `<tool> <subcommand> --help` for it: a tool can treat an unknown name as a program or script to run (see "Never run an unknown name" below).
+- For a flag of a built-in subcommand that is verified at the base, print `<tool> <that subcommand> --help`.
+- For an unverified `npm run <name>`, print nothing: the check is the `scripts` entry at the base.
+
+A recording counts only if it was in the repository before the change.
 
 Flags move between tools that look alike. A flag taken from one package manager and used on another is the commonest case.
 
@@ -52,6 +58,13 @@ Only built-in subcommands. In pnpm a name that is not a command runs a script fr
 - https://pnpm.io/cli/run
   Quote: "pnpm watch is a shorthand for pnpm run watch."
 
+Never run an unknown name. Cargo and Yarn turn a name they do not know into a program to run, so a help command for an unverified subcommand can execute something:
+
+- https://doc.rust-lang.org/book/ch14-05-extending-cargo.html
+  Quote: "If a binary in your $PATH is named cargo-something, you can run it as if it were a Cargo subcommand by running cargo something."
+- https://yarnpkg.com/cli/run
+  Quote: "if one of the local workspace's dependencies exposes a binary with a matching name, this binary will get executed"
+
 From a folder outside the repository. Several tools read configuration from the current folder before they do anything:
 
 - Python puts the current folder first on the module search path when it runs with `-m`, so `python -m pip` can load a file from the repository. Print `pip`, and not `python -m pip`.
@@ -67,11 +80,13 @@ From a folder outside the repository. Several tools read configuration from the 
 
 ## Reading the diff
 
-Procedure. Every `git diff` is run with `--no-ext-diff` and `--no-textconv`, so that no external diff driver or text conversion filter from the configuration is run.
+Procedure. Every git command is run as `git --no-pager ...`, and every `git diff` with `--no-ext-diff` and `--no-textconv`, so that no pager, external diff driver or text conversion filter from the configuration is run.
 
 - https://git-scm.com/docs/git-diff
   Quote: "--no-ext-diff Disallow external diff drivers."
   Quote: "--textconv --no-textconv Allow (or disallow) external text conversion filters to be run when comparing binary files."
+- https://git-scm.com/docs/git
+  Quote: "-P --no-pager Do not pipe Git output into a pager."
 
 ## Config keys
 

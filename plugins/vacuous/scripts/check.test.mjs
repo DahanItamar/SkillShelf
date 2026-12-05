@@ -43,12 +43,13 @@ const MUTANTS = {
   M07: ["(1 - coupon.percent / 100)", "(1 + coupon.percent / 100)"],
   M07b: ["return Math.round(subtotal * (1 - coupon.percent / 100) * 100) / 100;", "return 0;"],
   M08: ["order.items.length === 0", "false"],
-  M09: ["return id;", "return 0;"],
+  M09: ["const id = await db.insert(order);", "const id = undefined;"],
   M10: ['  await db.audit("order.saved", id);\n', ""],
   M10b: ['db.audit("order.saved", id)', 'db.audit("", id)'],
-  M11: ["export function openOrders(orders) {\n", "export function openOrders(orders) {\n  return [];\n"],
-  M11b: ['\n    .filter((o) => o.status === "open")', ""],
-  M11c: ["\n    .sort((a, b) => b.createdAt - a.createdAt);", ";"],
+  M11: ["return id;", "return 0;"],
+  M12: ["export function openOrders(orders) {\n", "export function openOrders(orders) {\n  return [];\n"],
+  M12b: ['\n    .filter((o) => o.status === "open")', ""],
+  M12c: ["\n    .sort((a, b) => b.createdAt - a.createdAt);", ";"],
 };
 
 test("SKILL.md frontmatter: name equals its folder, description is 900 characters or fewer", () => {
@@ -209,7 +210,7 @@ test("findings cite real lines, ids run in order, and the summary matches the re
   const recommended = findings.length - required;
   const verdicts = [...expected.matchAll(/^\| B\d\d \|.*\| (pinned|weak|unpinned) \|$/gm)].map((m) => m[1]);
   const count = (v) => verdicts.filter((x) => x === v).length;
-  assert.equal(verdicts.length, 11);
+  assert.equal(verdicts.length, 12);
   const summary = `Vacuous: ${count("pinned")} pinned, ${count("weak")} weak, ${count("unpinned")} unpinned of ${verdicts.length} behaviours; ${required} required and ${recommended} recommended findings. Read-only; nothing was run or changed.`;
   assert.ok(expected.trimEnd().endsWith(summary), "the summary line does not match the table and findings");
   const srcLines = text(join(PLANTED, "src", "orders.mjs")).split("\n").length;
@@ -250,7 +251,7 @@ test("the skill and the expected report use one table, one result format, one Wh
   assert.ok(expected.includes(`| ${header.replaceAll(" | ", " | ")} |`.replace("| Id", "| Id")) || expected.includes("| Id | Behaviour | Source | Tests that reach it | Mutation and result | Verdict |"));
   assert.ok(/<mutation name>: caught <test file:line/.test(skill) && /<mutation name>: survives, /.test(skill), "SKILL.md must define both result forms");
   const rows = [...expected.matchAll(/^\| B(\d\d) \|.*$/gm)];
-  assert.equal(rows.length, 11);
+  assert.equal(rows.length, 12);
   rows.forEach((m, i) => {
     assert.equal(Number(m[1]), i + 1, "rows are numbered in order");
     for (const id of m[0].matchAll(/\bM(\d\d)[a-z]? [^:|;]+: (?:caught|survives)/g)) {
@@ -273,4 +274,43 @@ test("the skill and the expected report use one table, one result format, one Wh
   const languages = text(join(SKILL_DIR, "references", "languages.md"));
   assert.ok(languages.includes("https://github.com/stretchr/testify"));
   assert.equal([...languages.matchAll(/^- skipped \(node:test/gm)].length, 1);
+});
+
+test("inventory rows are in source order with one row per statement, tests cite the call, a skipped body is not scanned, and Not reported has one line per candidate", () => {
+  const skill = text(join(SKILL_DIR, "SKILL.md"));
+  const expected = text(EXPECTED);
+  const source = text(join(PLANTED, "src", "orders.mjs")).split("\n");
+  const testLines = text(join(PLANTED, "test", "orders.test.mjs")).split("\n");
+  const rows = [...expected.matchAll(/^\| B(\d\d) \| .+? \| src\/orders\.mjs:(\d+) \| (.+?) \| .+ \|$/gm)];
+  assert.equal(rows.length, 12);
+  const lines = rows.map((m) => Number(m[2]));
+  assert.deepEqual(lines, [...lines].sort((a, b) => a - b), "rows must be in source order");
+  assert.equal(new Set(lines).size, lines.length, "one row per statement");
+  const inventoried = new Set(lines);
+  source.forEach((l, i) => {
+    if (/await db\.(insert|audit)\(|^\s+return |^\s+if \(/.test(l)) assert.ok(inventoried.has(i + 1), `src/orders.mjs:${i + 1} has an observable outcome but no row`);
+  });
+  for (const m of rows) {
+    if (m[3] === "none") continue;
+    for (const c of m[3].split(", ")) {
+      const cm = c.match(/^test\/orders\.test\.mjs:(\d+)$/);
+      assert.ok(cm, `B${m[1]}: "${c}" is not a test line`);
+      assert.ok(/\b(shippingFee|applyCoupon|saveOrder|openOrders)\(/.test(testLines[Number(cm[1]) - 1]), `B${m[1]}: test line ${cm[1]} is not a call into the code under test`);
+    }
+  }
+  assert.ok(/Source lines never decrease/.test(skill));
+  assert.ok(/lists the line of the call/.test(skill));
+  assert.ok(/does not reach the behaviour on the far side of it/.test(skill));
+  assert.ok(/A skipped test is reported once/.test(skill));
+  const skipStart = testLines.findIndex((l) => l.startsWith("test.skip(")) + 1;
+  let skipEnd = skipStart;
+  while (!testLines[skipEnd - 1].startsWith("});")) skipEnd++;
+  for (const m of expected.matchAll(/^### VAC-\d{3} \[\w+\] \S+:(\d+) (\S+)/gm)) {
+    const n = Number(m[1]);
+    if (n > skipStart && n <= skipEnd) assert.fail(`a finding at line ${n} is inside the skipped test`);
+  }
+  const notReported = expected.split("\nNot reported:\n")[1].split("\n\n")[0].split("\n");
+  assert.equal(notReported.length, 2);
+  for (const l of notReported) assert.match(l, /^- test\/orders\.test\.mjs:\d+, .+\.$/);
+  assert.ok(!expected.includes("Not reported: test/"), "Not reported must list one line per candidate");
 });

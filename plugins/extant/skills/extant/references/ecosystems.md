@@ -92,12 +92,10 @@ A package reference that shows one of these is classified suspicious. Absence fr
 - Lock evidence: `Cargo.lock`.
   Source: https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html
   Quote: "Cargo.lock contains exact information about your dependencies."
-- Registry commands (network, read-only): `cargo search <name> --limit 5`, and `cargo info <name>` where the installed Cargo has it.
+- Registry command (network, read-only): `cargo search <name> --limit 5`. No other cargo command is printed.
   Source: https://doc.rust-lang.org/cargo/commands/cargo-search.html
   Quote: "This performs a textual search for crates on https://crates.io."
   Quote: "Limit the number of results (default: 10, max: 100)."
-  Source: https://doc.rust-lang.org/cargo/commands/cargo-info.html
-  Quote: "This command displays information about a package."
 
 ## Ruby (RubyGems, Bundler)
 

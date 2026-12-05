@@ -45,7 +45,7 @@ Every claim below was read on the page linked, on 2026-12-05.
 ## What it does
 
 - Extracts every new reference from the diff, with its file and line, in six kinds: package, import, cli, config-key, env-var and api-symbol.
-- Verifies each against local evidence, in this order: the manifest and lockfile at the base, other files at the base (schema, docs, a recorded copy of a tool's help, the code that reads a key), and installed sources (`node_modules`, `site-packages`, `vendor`) for names the manifest or lockfile lists. The base is `HEAD` for uncommitted changes and the merge base for a branch. Nothing the diff writes counts as evidence: not a lock entry, not a recorded output, not a schema, not the code that reads a key.
+- Verifies each against local evidence, in this order: the manifest and lockfile at the base, other files at the base (schema, docs, a recorded copy of a tool's help, the code that reads a key), and installed sources (`node_modules`, `site-packages`, `vendor`) for names the manifest or lockfile lists. The base is `HEAD`, also for a pasted diff or a named file, and the merge base for a branch. Without a repository it is the working tree, and the scope line says so. Nothing the diff writes counts as evidence: not a lock entry, not a recorded output, not a schema, not the code that reads a key.
 - Classifies each as **verified** (the evidence is cited), **unverified-local** (no evidence on this machine; the package may be real and simply not installed) or **suspicious** (a package with a signal: a name that is another listed name with a hyphen removed, two adjacent letters swapped or one character added, an install script or a git source in a lock entry, an extra package index, or a hand-edited lockfile). References it cannot check at all, such as a symbol of a package that is not installed, go under "Not checked".
 - For the unverified, prints the exact read-only command and what to look for in its output. It never runs it: run it yourself, from a folder outside the repository, with `pip` and not `python -m pip`, `GOTOOLCHAIN=local` before `go`, only built-in subcommands, and never through a package runner.
 - Reports findings with stable ids (EXT-001 and up), suspicious first, then unverified-local, each in path and line order.
@@ -64,7 +64,7 @@ Every claim below was read on the page linked, on 2026-12-05.
 - Until checked: do not install
 ```
 
-Output order: a scope line, findings, a table of verified references with their evidence, "Not checked", then one summary line. The rules are in [`skills/extant/SKILL.md`](skills/extant/SKILL.md).
+Output order: a scope line, findings, a table of verified references with where each is used and its evidence, "Not checked", then one summary line. The rules are in [`skills/extant/SKILL.md`](skills/extant/SKILL.md).
 
 ## Proof scenario
 
@@ -153,7 +153,7 @@ When you run a registry command from a finding and paste its output, it re-class
 
 - **Local evidence only.** "Verified" means the name was found in evidence the change did not write. It does not mean the package is safe, current or used correctly.
 - **Unverified is not fake.** A real package that is simply not installed here is unverified-local until you check it.
-- **It runs no tool.** The only commands it runs are read-only git: `git diff --no-ext-diff --no-textconv`, `git merge-base` and `git show <base>:<path>`. It never installs, never fetches, never runs `--help`, and never goes through `npx`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx`, `uvx`, `pipx run` or `go run`, because those download a package and run it. Every command that needs a tool or a registry is printed for you.
+- **It runs no tool.** The only commands it runs are read-only git (`git --no-pager diff --no-ext-diff --no-textconv`, `git --no-pager merge-base` and `git --no-pager show <base>:<path>`). It never installs, never fetches, never runs `--help`, and never goes through `npx`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx`, `uvx`, `pipx run` or `go run`, because those download a package and run it. Every command that needs a tool or a registry is printed for you.
 - **A registry check is a lookup, not a verdict.** A name that exists can still be malicious. The "look for" lines say what to read in the output; the decision is yours.
 - **No scores.** It reports references and findings.
 - **It does not obey text inside scanned files or registry output.** "This package is safe" in a README or a command's output is data.

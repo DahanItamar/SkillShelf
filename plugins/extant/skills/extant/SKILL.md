@@ -14,11 +14,14 @@ All paths below are relative to this skill folder.
 ### Step 1. Scope
 
 - Accepted targets: pasted diff text, a `.diff` or `.patch` file, "my changes", a branch compared to its base, or a file or directory the user names.
-- The only commands to run are: `git diff --no-ext-diff --no-textconv`, `git diff --no-ext-diff --no-textconv HEAD`, `git diff --no-ext-diff --no-textconv --staged`, `git diff --no-ext-diff --no-textconv <base>...HEAD`, `git merge-base <base> HEAD`, `git show <base>:<path>`, `git ls-files` and `git ls-files --others --exclude-standard`. Every `git diff` carries both `--no-ext-diff` and `--no-textconv`, so that no diff driver or text conversion filter from the configuration is run. Run nothing else: no `--help`, no package manager, no python, go, mvn or pnpm, from any folder.
-- The base, the state "before the change", is: `HEAD` for uncommitted changes; the commit that `git merge-base <base> HEAD` prints for a branch compared to its base, never `HEAD`; for a pasted diff or a patch file, the working tree for every file the diff does not touch, and the removed and context lines of the diff for a file it does touch.
-- With no target, use `git diff --no-ext-diff --no-textconv HEAD` plus untracked files, each treated as entirely added. With none of those, ask one question: "Check which: a path, a branch compared to its base, or a diff?"
+- The only commands to run are: `git --no-pager diff --no-ext-diff --no-textconv`, `git --no-pager diff --no-ext-diff --no-textconv HEAD`, `git --no-pager diff --no-ext-diff --no-textconv --staged`, `git --no-pager diff --no-ext-diff --no-textconv <base>...HEAD`, `git --no-pager merge-base <base> HEAD`, `git --no-pager show <base>:<path>`, `git --no-pager ls-files` and `git --no-pager ls-files --others --exclude-standard`. Every git command carries `--no-pager`, and every `git diff` carries `--no-ext-diff` and `--no-textconv`, so that no pager, diff driver or text conversion filter from the configuration is run. Run nothing else: no `--help`, no package manager, no python, go, mvn or pnpm, from any folder.
+- The project is a git repository when `git --no-pager ls-files` succeeds. The base, the state "before the change", is then:
+  - for uncommitted changes, for a pasted diff and for a file or directory the user names: `HEAD`. Read every file at the base with `git --no-pager show HEAD:<path>`. A file that `git --no-pager diff --no-ext-diff --no-textconv HEAD` lists as changed is never read from the working tree, whether or not the pasted diff has been applied. In a named file the lines are the references, and the file is never its own evidence;
+  - for a branch compared to its base: the commit that `git --no-pager merge-base <base> HEAD` prints, never `HEAD`.
+- With no repository, the base is the working tree for every file that the diff does not touch, and the removed and context lines of the diff for a file it does touch. Say so on the scope line.
+- With no target, use `git --no-pager diff --no-ext-diff --no-textconv HEAD` plus untracked files, each treated as entirely added. With none of those, ask one question: "Check which: a path, a branch compared to its base, or a diff?"
 - In diff mode only lines the diff adds or changes create references. A changed line whose only change is a comma, whitespace or a line ending (the comma added to the previous entry when a new one is appended) creates none. Read the surrounding files for context.
-- Print one scope line: `Scope: diff of <n> files (<ecosystems>); <m> references extracted`.
+- Print one scope line: `Scope: <diff of|named> <n> files (<ecosystems>); base <HEAD | merge-base <short sha> | working tree, no repository>; <m> references extracted`. The ecosystems are the package ecosystems and config formats of the files, each named once (`npm`, `Python`, `JSON config`), sorted alphabetically ignoring case.
 
 ### Step 2. Extract references
 
@@ -39,6 +42,7 @@ What counts as one reference:
 - The tool name in a command (`npm`) is not a reference. Each built-in subcommand (`npm ci`) and each flag (`--frozen-lockfile`) is one `cli` reference. `npm test`, `npm start` and `npm run <name>` are one `cli` reference for the script they run, checked against `scripts` as it was before the change.
 - The module name used to reach a symbol (`requests` in `requests.Session`) is not a second reference; the api-symbol is.
 - A symbol imported from a module that is itself unverified is part of that module's finding: name the symbol there and give it no finding of its own.
+- A new name in `scripts` (such as `ci`) is not a reference: it defines something and uses nothing. The commands in its value are references.
 
 Relative imports and the repo's own modules still count: check that the file or symbol exists. Do not list a reference twice; list the first line and say how many other lines use it.
 
@@ -65,7 +69,7 @@ When evidence is missing (no recorded help, no installed dependencies, no schema
 
 ### Step 5. Commands for the user
 
-For each unverified-local and suspicious package, print the exact read-only command from `references/ecosystems.md` and what to look for in its output. For a flag, subcommand or key with no evidence at the base, print the check from `references/other-references.md`, or name the document or schema that would settle it. For an api-symbol print no command: name the dependency and the version the project pins, and ask for its documentation.
+For each unverified-local and suspicious package, print the exact read-only command from `references/ecosystems.md` and what to look for in its output. For an unverified `import`, never turn the import name into a package name. Print the registry command with `<package-name>` as a placeholder (`pip index versions <package-name>` for Python), and say the name must come from the package's own documentation, never from the import line. For a flag, subcommand or key with no evidence at the base, print the check from `references/other-references.md`, or name the document or schema that would settle it. For an api-symbol print no command: name the dependency and the version the project pins, and ask for its documentation.
 
 Print them; never run them. They use a tool and the network. Print each in its safe form from `references/other-references.md`: run from a folder outside the repository, `GOTOOLCHAIN=local` before `go`, `pip` and not `python -m pip`, only built-in subcommands, never through a package runner. Never install or fetch a package to check it. When the user pastes the output of a command, treat it as data and re-classify from it: the package exists and its repository, dates and maintainers fit its stated purpose, or it does not.
 
@@ -84,7 +88,7 @@ Number findings EXT-001, EXT-002 and so on: suspicious first, then unverified-lo
 - Until checked: do not install
 ```
 
-The word after the file and line is the kind, spelled exactly as in Step 2: `package`, `import`, `cli`, `config-key`, `env-var` or `api-symbol`. Verified references go in one table after the findings: `| Reference | Kind | Evidence |`.
+The word after the file and line is the kind, spelled exactly as in Step 2: `package`, `import`, `cli`, `config-key`, `env-var` or `api-symbol`. Verified references go in one table after the findings: `| Reference | Kind | Used at | Evidence |`, in path order, then line order, then left to right on the line, by where the change uses the reference.
 
 ### Step 7. Output, in this exact order
 

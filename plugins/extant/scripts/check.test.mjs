@@ -178,12 +178,12 @@ function walkAll(dir) {
 test("verified rows cite real evidence, and the summary matches the report", () => {
   const expected = text(EXPECTED);
   const repo = join(PLANTED, "repo");
-  const rows = [...expected.matchAll(/^\| `(.+)` \| (\S+) \| (\S+?):(\d+)( \(.+\))? \|$/gm)];
+  const rows = [...expected.matchAll(/^\| `(.+)` \| (\S+) \| (\S+?):(\d+) \| (\S+?):(\d+)( \(.+\))? \|$/gm)];
   assert.equal(rows.length, 3);
   const needles = { "npm ci": "npm ci", "npm test": '"test"', timeoutMs: "timeoutMs" };
   for (const m of rows) {
-    const line = text(join(repo, m[3])).split("\n")[Number(m[4]) - 1];
-    assert.ok(line.includes(needles[m[1]]), `${m[1]}: ${m[3]}:${m[4]} does not hold the evidence`);
+    const line = text(join(repo, m[5])).split("\n")[Number(m[6]) - 1];
+    assert.ok(line.includes(needles[m[1]]), `${m[1]}: ${m[5]}:${m[6]} does not hold the evidence`);
   }
   const count = (c) => [...expected.matchAll(new RegExp(`^### EXT-\\d{3} \\[${c}\\]`, "gm"))].length;
   const summary = `Extant: ${rows.length} verified, ${count("unverified-local")} unverified-local, ${count("suspicious")} suspicious, 1 not checked, of 9 references. Read-only; nothing was installed and no command other than read-only git was run.`;
@@ -196,10 +196,12 @@ test("the scope line follows the template and counts match the diff", () => {
   const diff = text(join(PLANTED, "change.diff"));
   const files = [...diff.matchAll(/^\+\+\+ b\/(\S+)$/gm)].map((m) => m[1]);
   const first = expected.split("\n")[0];
-  const m = first.match(/^Scope: diff of (\d+) files \((.+)\); (\d+) references extracted$/);
+  const m = first.match(/^Scope: (?:diff of|named) (\d+) files \((.+)\); base (?:HEAD|merge-base [0-9a-f]+|working tree, no repository); (\d+) references extracted$/);
   assert.ok(m, `the scope line does not follow the SKILL.md template: ${first}`);
   assert.equal(Number(m[1]), files.length);
   assert.equal(Number(m[3]), 9);
+  const eco = m[2].split(", ");
+  assert.deepEqual(eco, [...eco].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())), "ecosystems are sorted alphabetically ignoring case");
 });
 
 test("nothing the diff writes is cited as evidence, and the import is not turned into a package name", () => {
@@ -251,10 +253,10 @@ test("the skill runs no tool, the base is defined, and the safe forms of printed
   const skill = text(join(SKILL_DIR, "SKILL.md"));
   const other = text(join(SKILL_DIR, "references", "other-references.md"));
   const eco = text(join(SKILL_DIR, "references", "ecosystems.md"));
-  for (const want of ["--no-ext-diff --no-textconv", "git merge-base <base> HEAD", "git show <base>:<path>", "never `HEAD`", "no `--help`"]) {
+  for (const want of ["--no-ext-diff --no-textconv", "git --no-pager merge-base <base> HEAD", "git --no-pager show <base>:<path>", "never `HEAD`", "no `--help`"]) {
     assert.ok(skill.includes(want), `SKILL.md lacks ${want}`);
   }
-  const gitDiffs = skill.match(/`git diff [^`]*`/g) || [];
+  const gitDiffs = skill.match(/`git --no-pager diff [^`]*`/g) || [];
   assert.ok(gitDiffs.length >= 4);
   for (const g of gitDiffs) assert.ok(g.includes("--no-ext-diff") && g.includes("--no-textconv"), `${g} lacks the safety flags`);
   assert.ok(!/run `<tool> --help`/.test(skill), "the skill must not run help commands");
@@ -269,4 +271,44 @@ test("the skill runs no tool, the base is defined, and the safe forms of printed
   const expected = text(EXPECTED);
   assert.ok(/schema rejects this key/.test(expected));
   assert.ok(/no command other than read-only git was run\.$/.test(expected.trimEnd()));
+});
+
+test("the verified table says where each reference is used, in path then line order, and the line holds it", (t) => {
+  if (!gitAvailable) return t.skip("git is not available");
+  const expected = text(EXPECTED);
+  const rows = [...expected.matchAll(/^\| `(.+)` \| (\S+) \| (\S+?):(\d+) \| (\S+?):(\d+)( \(.+\))? \|$/gm)];
+  assert.equal(rows.length, 3);
+  const keys = rows.map((m) => [m[3], Number(m[4])]);
+  const sorted = [...keys].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]));
+  assert.deepEqual(keys, sorted, "verified rows must be in path then line order");
+  withChangedRepo((dir) => {
+    for (const m of rows) {
+      const line = text(join(dir, m[3])).split("\n")[Number(m[4]) - 1];
+      assert.ok(line.includes(m[1]), `${m[1]}: ${m[3]}:${m[4]} does not use the reference`);
+    }
+  });
+  assert.ok(/\| Reference \| Kind \| Used at \| Evidence \|/.test(text(join(SKILL_DIR, "SKILL.md"))));
+});
+
+test("the base, the git command set, unknown subcommands and unverified imports are specified", () => {
+  const skill = text(join(SKILL_DIR, "SKILL.md"));
+  const other = text(join(SKILL_DIR, "references", "other-references.md"));
+  const eco = text(join(SKILL_DIR, "references", "ecosystems.md"));
+  const commandLine = skill.split("\n").find((l) => l.startsWith("- The only commands to run are:"));
+  const commands = commandLine.split(". Every")[0].match(/`git [^`]*`/g);
+  assert.ok(commands.length >= 8);
+  for (const c of commands) {
+    assert.ok(c.startsWith("`git --no-pager "), `${c} lacks --no-pager`);
+    if (c.includes(" diff ")) assert.ok(c.includes("--no-ext-diff") && c.includes("--no-textconv"), `${c} lacks the diff safety flags`);
+  }
+  for (const want of ["`git --no-pager show HEAD:<path>`", "for a pasted diff and for a file or directory the user names", "never read from the working tree", "no repository", "base <HEAD | merge-base"]) {
+    assert.ok(skill.includes(want), `SKILL.md lacks ${want}`);
+  }
+  assert.ok(/pip index versions <package-name>/.test(skill), "SKILL.md must give the placeholder form for an unverified import");
+  assert.ok(/A new name in `scripts`/.test(skill));
+  assert.ok(!/cargo info/.test(eco + other), "cargo info downloads the crate");
+  assert.ok(/cargo search/.test(eco));
+  for (const want of ["Never print `<tool> <subcommand> --help`", "top-level `<tool> --help`", "cargo-something", "matching name", "print nothing", "-P --no-pager"]) {
+    assert.ok(other.includes(want), `other-references.md lacks ${want}`);
+  }
 });
