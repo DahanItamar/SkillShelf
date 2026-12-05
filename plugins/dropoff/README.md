@@ -38,13 +38,13 @@ It is plain Markdown. No dependencies, no build step, no hooks. Nothing runs at 
 |---|---|---|
 | DRP-001 | Account required before any value | web.dev, Nielsen Norman Group, Apple, Baymard |
 | DRP-002 | Email confirmation blocks first use | GOV.UK Design System |
-| DRP-003 | Sign-up asks for more than it needs | web.dev, Android, Nielsen Norman Group |
+| DRP-003 | Sign-up asks for more than it needs | web.dev, Android |
 | DRP-004 | Email or password typed twice | web.dev |
 | DRP-005 | Sign-up and sign-in fields do not name their purpose | WCAG 1.3.5, web.dev |
 | DRP-006 | Email and phone fields use the wrong input type | web.dev |
 | DRP-007 | Pasting into the password field is blocked | WCAG 3.3.8, OWASP, NIST, web.dev |
 | DRP-008 | Password composition rules or a short maximum | NIST, OWASP, web.dev |
-| DRP-009 | Password rules shown only after a failed submit | Nielsen Norman Group, Android, Baymard |
+| DRP-009 | Password rules shown only after a failed submit | web.dev, Nielsen Norman Group, Android, Baymard |
 | DRP-010 | No way to show the password | web.dev, Nielsen Norman Group |
 | DRP-011 | Sign-up offers fewer ways in than sign-in | web.dev, Apple, Android |
 | DRP-012 | Permission asked before the feature that needs it | web.dev, Apple, Nielsen Norman Group, Android |
@@ -56,7 +56,7 @@ It is plain Markdown. No dependencies, no build step, no hooks. Nothing runs at 
 | DRP-018 | Rating or purchase prompt before first value | Nielsen Norman Group, Apple |
 | DRP-019 | No password recovery path from sign-in | web.dev, Android |
 
-Four rules are **required**: a cited standard or security requirement is not met, or the path cannot be completed. The rest are **recommended**: the path can be completed and the page advises against the shape.
+Four rules are **required**: a cited standard or security requirement is not met, or the path cannot be completed. The rest are **recommended**: the path can be completed and the page advises against the shape. DRP-008 is required for a composition rule and recommended when the only failure is a maximum length below 64 characters.
 
 ## A finding
 
@@ -73,7 +73,7 @@ Output order: scope and first value, path map with counts, findings, "Ask the ow
 
 ## Proof scenario
 
-[`examples/planted/`](examples/planted/) is a small React app, a task board called Tidyboard, with a deliberately bad first run: an account wall around a board that stores its tasks in the browser, a confirmation email that blocks the app, a sign-up form with eight required fields and a repeated email and password, paste blocked, a composition rule and a 16-character cap, rules shown only after a failed submit, no show-password control, no Google button where sign-in has one, a six-slide tour with no skip, three required setup questions the board never reads, two permission prompts and a rating request the moment the first screen opens, an empty first screen with nothing to click, answers lost on refresh, a redirect loop for an expired session and no forgot-password link. That is 19 findings on 7 steps, 11 required fields and 7 gates. Eight questions only the owner can answer are listed. Run it as `/dropoff first value: a user creates their first task`.
+[`examples/planted/`](examples/planted/) is a small React app, a task board called Tidyboard, with a deliberately bad first run: an account wall around a board that stores its tasks in the browser, a confirmation email that blocks the app, a sign-up form with eight required fields and a repeated email and password, paste blocked, a composition rule and a 16-character cap, rules shown only after a failed submit, no show-password control, no Google button where sign-in has one, a six-slide tour with no skip, two required setup questions the board never reads (a third, a colour theme, is not checked on web), two permission prompts and a rating request the moment the first screen opens, an empty first screen with nothing to click, answers lost when the user goes back, a redirect loop for an expired session and no forgot-password link. That is 19 findings on 7 steps, 11 required fields and 7 gates. Eight questions only the owner can answer are listed. Run it as `/dropoff first value: a user creates their first task`.
 
 [`examples/expected/findings.md`](examples/expected/findings.md) is the expected report. **It was written by hand from reading the files, not recorded from a model run.** A real run can differ in wording and order.
 

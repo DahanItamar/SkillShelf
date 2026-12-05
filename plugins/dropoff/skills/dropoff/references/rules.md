@@ -7,11 +7,13 @@ Severity, exactly two words:
 - **required**: the path cannot be completed as written, or a cited standard or security requirement is not met.
 - **recommended**: the path can be completed, and the cited page says the shape costs users or advises against it.
 
+A rule's Severity line names the one word that applies, except DRP-008, whose Severity line names both words with the condition for each; the finding carries the one whose condition holds.
+
 A finding needs file:line evidence from this project. A search hit is a candidate, never a finding: read the hit and its caller in full.
 
 Ask lines. Eight rules have an `Ask:` line: DRP-001, DRP-002, DRP-003, DRP-011, DRP-012, DRP-013, DRP-014, DRP-018. When the code shows the failing condition, raise the finding and also print the rule's Ask line under "Ask the owner"; an owner answer that shows the condition does not hold removes the finding. When the code cannot show the condition (for example, the data behind the first value lives on a server you cannot read), print the Ask line only and raise no finding. A rule without an `Ask:` line never produces an Ask line.
 
-Evidence lines. Each rule's `Evidence lines:` entry names the lines to cite, in the order to list them. The first one is the finding's heading line. A name ending in `+` means one or more lines, `?` means optional.
+Evidence lines. Each rule's `Evidence lines:` entry names the lines to cite, in the order to list them. The first one present is the finding's heading line. A name ending in `+` means one or more lines, listed by file path in plain text order (`src/Gate.tsx` before `src/pages/Login.tsx`) and then by line number; `?` means optional. This is the one ordering rule: names in the order given, and inside a `+` name by path, then line.
 
 The first value is the moment the owner names. Every rule that mentions "before first value" counts only what the user must pass before that moment.
 
@@ -83,15 +85,15 @@ Platform. Every source line in `sources.md` carries a `reach` tag. A finding quo
 - Read: handlers on password, username and one-time-code inputs.
 - Fails when: a handler cancels the paste event on one of those inputs, or a script stops password managers from filling it.
 - Evidence lines: handler line+
-- Severity: required. WCAG 3.3.8 (Level AA) names password managers and copy and paste as mechanisms that satisfy it; the sentence that says a page which stops them fails comes from WCAG's Understanding document for 3.3.8, which explains the criterion rather than being the criterion. OWASP says to allow paste, and NIST's wording is that verifiers SHOULD permit it.
+- Severity: required. WCAG 3.3.8 (Level AA) names password managers and copy and paste as mechanisms that satisfy it; the sentence that says a page which stops them fails comes from WCAG's Understanding document for 3.3.8, which explains the criterion rather than being the criterion. The Level AA label for 3.3.8 is the title of that Understanding page. OWASP says to allow paste, and NIST's wording is that verifiers SHOULD permit it.
 - Fix: delete the handler.
 
 ### DRP-008 Password composition rules or a short maximum
 - Applies: web and mobile, on the sign-up password.
 - Read: the sign-up validation, on the client and in any shared schema.
 - Fails when: validation requires upper case, digits or symbols, limits which characters are allowed, or sets a maximum length below 64 characters.
-- Evidence lines: rule line; limit line?
-- Severity: required. NIST SP 800-63B says verifiers SHALL NOT impose other composition rules, and OWASP says there should be none; a maximum of at least 64 characters is a SHOULD in NIST and a recommendation in OWASP, so a lower maximum alone is reported inside this finding and not as a separate one.
+- Evidence lines: composition line?; limit line?
+- Severity: required when the code has a composition rule or a character restriction, because NIST SP 800-63B says verifiers SHALL NOT impose other composition rules and OWASP says there should be none; recommended when the only failure is a maximum length below 64 characters (for example `maxLength={20}` with no composition rule), because that is a SHOULD in NIST and a recommendation in OWASP. One finding for the rule: when both are present, report it as required and cite both lines; when only the maximum is present, report it as recommended and the limit line is the heading.
 - Fix: enforce a minimum length only and raise the maximum to at least 64. Check candidates against a list of known-compromised passwords on the server.
 
 ### DRP-009 Password rules shown only after a failed submit
@@ -137,10 +139,10 @@ Platform. Every source line in `sources.md` carries a `reach` tag. A finding quo
 - Applies: web and mobile.
 - Reach: the Nielsen Norman Group tutorials page speaks of apps and products in general; its onboarding page and the Apple and Android pages speak of mobile apps. No fetched page speaks only of web sites.
 - Read: screens shown between sign-up and the first screen; the component that pages through them; whether they are remembered once seen.
-- Fails when: the tour is on the path the app's own links and redirects lead a new user through, and has no skip or close control on every screen, or a tour the user skipped or finished is shown again on a later launch. Report the number of screens; no page gives a limit.
+- Fails when: the tour is on the path the app's own links and redirects lead a new user through, and has no skip or close control on every screen, or, on iOS, a tour the user skipped is shown again on a later launch. Report the number of screens; no page gives a limit. A tour shown again on a later launch is checked on iOS only: the iOS page speaks of a tour the user skipped, and the web-reaching Nielsen Norman Group tutorials page speaks of tutorials shown at launch or at random points, not of one shown again after being skipped, so on the web list it under "Not reported" as `not checked on web`.
 - Evidence lines: slide list line; control line; entry link line?
 - Severity: recommended.
-- Fix: add a visible skip on every screen, store that the tour was seen, and move the tour to a place the user can open later.
+- Fix: add a visible skip on every screen; on iOS also store that the tour was seen, and move the tour to a place the user can open later.
 - Ask: "Does the first value need anything the tour teaches?"
 
 ### DRP-014 Nonessential setup required before first value
@@ -162,12 +164,13 @@ Platform. Every source line in `sources.md` carries a `reach` tag. A finding quo
 - Fix: in that branch, render a button that starts the first task, and if useful a sample item or a link to import.
 
 ### DRP-016 Progress lost when the user goes back or exits
-- Applies: web and mobile, for multi-step sign-up, setup or onboarding that takes more than one screen or asks several inputs. On the web only going back is checked; a refresh on the web is listed under "Not reported" as not checked.
+- Applies: web and mobile, for sign-up, setup or onboarding that takes more than one screen or asks several inputs. A form on one screen with several inputs counts. On the web only going back is checked; a refresh on the web is listed under "Not reported" as not checked.
 - Reach: the GOV.UK back link page covers losing progress when a web user goes back; Android design guidance covers extensive forms and checkpoints on Android. No fetched page covers a refresh on the web.
 - Read: where each step's answers live: component state only, or storage, the URL or the server.
 - Fails when: answers and the current step live only in component state and nothing saves them, so going back, or an accidental exit on mobile, loses all of them.
 - Evidence lines: state line+
 - Severity: recommended.
+- State lines to cite: the line that declares the step index, if there is one, and the line that declares each answer's state (one line per state variable, or the declaration line of the object that holds them). Every form or step whose state is kept only in component state gets its lines.
 - Fix: save answers as the user moves between steps, in storage or on the server, and restore them on return.
 
 ### DRP-017 Redirect loop between sign-in and the app

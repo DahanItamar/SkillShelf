@@ -21,10 +21,13 @@ Several pages are not about sign-up in general. Baymard's figures describe onlin
 ### DRP-002 Email confirmation blocks first use
 - https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "This guidance is for government teams that build online services."
 - https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "Only use email confirmation loops if: critical functionality in the service is only available via email"
+- https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "for example, a password reset accidentally using the wrong email address would give someone else access to sensitive information about the user"
 - https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "Email confirmation loops can be disruptive because they force users to switch from your service to their email account and back again."
 - https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "In a blocking loop, the user cannot use the service until they've confirmed their email address."
 - https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "Blocking loops have a simpler flow, but if a user cannot complete the loop then they're unable to use the service at all."
 - https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "In the non-blocking version, they can continue to use the service, but will be reminded regularly that they need to confirm their email."
+- https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "let them resend the activation email"
+- https://design-system.service.gov.uk/patterns/confirm-an-email-address/ | reach web | fetched 2026-12-05 | "let them change their email address and confirm that instead"
 
 ### DRP-003 Sign-up asks for more than it needs
 - https://web.dev/articles/sign-up-form-best-practices | reach web | fetched 2026-12-05 | "On sign-up, ask for as little as possible. Collect additional user data (such as name and address) only when you need to, and when the user sees a clear benefit from providing that data."
@@ -52,7 +55,7 @@ Several pages are not about sign-up in general. Baymard's figures describe onlin
 - https://www.w3.org/TR/WCAG22/ | reach web | fetched 2026-12-05 | "organization - Company name corresponding to the person, address, or contact information in the other fields associated with this field"
 - https://www.w3.org/TR/WCAG22/ | reach web | fetched 2026-12-05 | "bday - Birthday"
 - https://www.w3.org/TR/WCAG22/ | reach web | fetched 2026-12-05 | "tel - Full telephone number, including country code"
-- https://react.dev/reference/react-dom/components/input | reach web | fetched 2026-12-05 | "autoComplete : A string. Specifies one of the possible autocomplete behaviors."
+- https://react.dev/reference/react-dom/components/input | reach web | fetched 2026-12-05 | "autoComplete: A string. Specifies one of the possible autocomplete behaviors."
 - https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete | reach web | fetched 2026-12-05 | "A new password. When creating a new account or changing passwords, this should be used for an "Enter your new password" or "Confirm new password" field"
 - https://www.w3.org/TR/WCAG22/ | reach web | fetched 2026-12-05 | "current-password - The current password for the account identified by the username field (e.g., when logging in)"
 
@@ -66,7 +69,8 @@ Several pages are not about sign-up in general. Baymard's figures describe onlin
 - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html | reach any | fetched 2026-12-05 | "Allow users to paste into the username, password, and MFA fields."
 - https://pages.nist.gov/800-63-4/sp800-63b.html | reach any | fetched 2026-12-05 | "Verifiers SHALL allow the use of password managers and autofill functionality."
 - https://pages.nist.gov/800-63-4/sp800-63b.html | reach any | fetched 2026-12-05 | "Verifiers SHOULD permit claimants to use the "paste" function when entering a password to facilitate password manager use when password autofill APIs are unavailable."
-- https://www.w3.org/TR/WCAG22/ | reach web | fetched 2026-12-05 | "support for password entry by password managers to reduce memory need, and copy and paste to reduce the cognitive burden of re-typing."
+- https://www.w3.org/TR/WCAG22/ | reach web | fetched 2026-12-05 | "Examples of mechanisms that satisfy this criterion include: support for password entry by password managers to reduce memory need, and copy and paste to reduce the cognitive burden of re-typing."
+- https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html | reach web | fetched 2026-12-05 | "Understanding SC 3.3.8 Accessible Authentication (Minimum) (Level AA)"
 - https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html | reach web | fetched 2026-12-05 | "or users are prevented from copy and paste operations (as they may rely on standalone/external third party password managers), then the page would fail this criterion unless an alternative is provided."
 
 ### DRP-008 Password composition rules or a short maximum

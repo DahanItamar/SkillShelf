@@ -37,7 +37,7 @@ Print in this order.
 - Fix: delete both `onPaste` handlers.
 ```
 
-- One block per rule id. Cite every project line for that rule in `Evidence`, each as `file:line` followed by the quoted code in brackets. List the evidence in the order the rule's `Evidence lines` entry in `rules.md` names, with every line of a `+` name in line order. The heading carries the first evidence line, and `Anchor` is that line's quoted code.
+- One block per rule id. Cite every project line for that rule in `Evidence`, each as `file:line` followed by the quoted code in brackets. List the evidence in the order the rule's `Evidence lines` entry in `rules.md` names. The lines of a `+` name go by file path in plain text order (`src/Gate.tsx` before `src/pages/Login.tsx`), then by line number. The heading carries the first evidence line, and `Anchor` is that line's quoted code.
 - Why: what it costs the user, then, if the rule has a `Reach:` line in `rules.md`, `Reach:` and that sentence copied as it stands, then `Quote:` and a short quote copied from that rule's entry in `sources.md`. The quote must come from a source line whose `reach` covers the project's platform. When no line covers it, or only part of the rule is covered, raise no finding for that part and list it under "Not reported" as `not checked on <platform>`.
 - Fix: the smallest change to the code, not a redesign.
 

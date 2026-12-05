@@ -101,11 +101,26 @@ function evidenceSpec(id) {
   const lines = sections(text(join(REFS, "rules.md"))).get(id).lines;
   const m = lines.join("\n").match(/^- Evidence lines: (.+)$/m);
   assert.ok(m, `${id}: Evidence lines entry missing`);
-  const names = m[1].split("; ").map((n) => n.trim());
-  return {
-    min: names.filter((n) => !n.endsWith("?")).length,
-    max: names.some((n) => n.endsWith("+")) ? Infinity : names.length,
-  };
+  return m[1].split("; ").map((n) => n.trim());
+}
+
+function byPathThenLine(a, b) {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1];
+}
+
+function fitsSpec(names, keys) {
+  if (names.length === 0) return keys.length === 0;
+  const [head, ...rest] = names;
+  const many = head.endsWith("+");
+  if (head.endsWith("?") && fitsSpec(rest, keys)) return true;
+  const sizes = many ? keys.map((_, i) => i + 1) : [1];
+  for (const n of sizes) {
+    if (n > keys.length) continue;
+    const chunk = keys.slice(0, n);
+    if (many && JSON.stringify([...chunk].sort(byPathThenLine)) !== JSON.stringify(chunk)) continue;
+    if (fitsSpec(rest, keys.slice(n))) return true;
+  }
+  return false;
 }
 
 const PAIR = /`([^`\s:]+):(\d+)` \(`([^`]+)`\)/g;
@@ -181,6 +196,7 @@ test("every source line has an official URL, a reach tag, a fetch date and a quo
       assert.equal(date, "2026-12-05");
       assert.ok(quote.length >= 12, `${id}: quote too short`);
       assert.ok(!/[^\x00-\x7F]/.test(quote), `${id}: non-ASCII in quote`);
+      assert.ok(!/ [:;,.!?](\s|$)/.test(quote), `${id}: space before punctuation in quote, a page-text artefact: ${quote.slice(0, 60)}`);
       if (new URL(url).host === "developer.apple.com") {
         assert.ok(feed && feed.startsWith("https://developer.apple.com/tutorials/data/design/human-interface-guidelines/"), `${id}: Apple line needs the feed URL`);
       } else {
@@ -205,8 +221,10 @@ test("expected findings: ids exist, severity matches the rule, anchors sit on th
     assert.ok(rules.has(b.id), `${b.id} not in rules.md`);
     assert.ok(!seen.has(b.id), `${b.id} has two blocks`);
     seen.add(b.id);
-    const ruleSev = rules.get(b.id).lines.join("\n").match(/^- Severity: (required|recommended)\b/m)[1];
-    assert.equal(b.sev, ruleSev, `${b.id}: severity ${b.sev} but the rule says ${ruleSev}`);
+    const sevLine = rules.get(b.id).lines.join("\n").match(/^- Severity: (.+)$/m)[1];
+    const allowed = new Set([sevLine.match(/^(required|recommended)\b/)[1]]);
+    for (const w of sevLine.matchAll(/\b(required|recommended) when\b/g)) allowed.add(w[1]);
+    assert.ok(allowed.has(b.sev), `${b.id}: severity ${b.sev} but the rule allows ${[...allowed].join(" or ")}`);
     const anchor = b.body.match(/^- Anchor: `([^`]+)`$/m)?.[1];
     assert.ok(anchor, `${b.id}: anchor missing`);
     const target = lineOf(b.file, b.line);
@@ -218,8 +236,8 @@ test("expected findings: ids exist, severity matches the rule, anchors sit on th
     const evLine = b.body.split("\n").find((l) => l.startsWith("- Evidence: "));
     assert.ok(evLine, `${b.id}: evidence line`);
     const evPairs = [...evLine.matchAll(PAIR)];
-    const spec = evidenceSpec(b.id);
-    assert.ok(evPairs.length >= spec.min && evPairs.length <= spec.max, `${b.id}: ${evPairs.length} evidence lines, the rule allows ${spec.min} to ${spec.max}`);
+    const keys = evPairs.map((x) => [x[1], Number(x[2])]);
+    assert.ok(fitsSpec(evidenceSpec(b.id), keys), `${b.id}: evidence does not follow the rule's Evidence lines (${evidenceSpec(b.id).join("; ")}), with each + name sorted by file path then line`);
     assert.equal(`${evPairs[0][1]}:${evPairs[0][2]}`, `${b.file}:${b.line}`, `${b.id}: first evidence is not the heading`);
     assert.ok(b.body.includes(`- Source: sources.md#${b.id}\n`), `${b.id}: source line`);
     assert.match(b.body, /^- Fix: /m, `${b.id}: fix`);
@@ -261,6 +279,9 @@ test("each finding's quote is copied from a source line of its rule whose reach 
   }
   assert.ok(/DRP-014 theme step[^\n]*not checked on web/.test(notReported), "DRP-014 theme step must be not checked on web");
   assert.ok(/DRP-016 refresh[^\n]*not checked on web/.test(notReported), "DRP-016 refresh must be not checked on web");
+  assert.ok(/DRP-013 tour re-shown on a later launch[^\n]*not checked on web/.test(notReported), "DRP-013 re-shown tour must be not checked on web");
+  assert.ok(!sourceLines("DRP-013").some((l) => l.reach.includes("web") && /again|subsequent|re-?show/i.test(l.quote)), "a web line for DRP-013 speaks of a tour shown again");
+  assert.ok(!/again|later launch|subsequent/i.test(expectedBlocks(exp).find((b) => b.id === "DRP-013").body.split("\n").find((l) => l.startsWith("- Why: ")).split(" Reach: ")[0]), "DRP-013 Why must not cover a re-shown tour on web");
   assert.ok(!/theme/.test(expectedBlocks(exp).find((b) => b.id === "DRP-014").body.split("\n").find((l) => l.startsWith("- Why: ")).split(" Reach: ")[0]), "DRP-014 Why must not cover the theme step on web");
   assert.ok(!/refresh/.test(expectedBlocks(exp).find((b) => b.id === "DRP-016").body.split("\n").find((l) => l.startsWith("- Why: ")).split(" Reach: ")[0]), "DRP-016 Why must not cover refresh on web");
 });
@@ -566,4 +587,60 @@ test("DRP-013 says what the path is, and the report's Why says the same", () => 
   const block = expectedBlocks(text(EXPECTED)).find((b) => b.id === "DRP-013").body;
   assert.ok(block.includes("the path the app's own links lead a new user through"));
   assert.ok(block.includes("VerifyEmail.tsx:15"));
+});
+
+test("README rule table names exactly the publishers that sources.md cites for each rule", () => {
+  const readme = text(join(ROOT, "README.md"));
+  const names = [
+    ["www.nngroup.com", "Nielsen Norman Group"],
+    ["baymard.com", "Baymard"],
+    ["web.dev", "web.dev"],
+    ["developer.apple.com", "Apple"],
+    ["developer.android.com", "Android"],
+    ["design-system.service.gov.uk", "GOV.UK"],
+    ["pages.nist.gov", "NIST"],
+    ["cheatsheetseries.owasp.org", "OWASP"],
+    ["www.rfc-editor.org", "RFC 9110"],
+  ];
+  for (const id of IDS) {
+    const row = readme.split("\n").find((l) => l.startsWith(`| ${id} | `));
+    const hosts = new Set(sourceLines(id).map((l) => new URL(l.url).host));
+    for (const [host, name] of names) {
+      assert.equal(row.includes(name), hosts.has(host), `${id}: README row ${hosts.has(host) ? "lacks" : "names"} ${name}`);
+    }
+  }
+});
+
+test("round 3 text rules: DRP-007 levels, DRP-002 quotes, DRP-008 severity split, DRP-013 re-show, DRP-016 state lines, one ordering rule", () => {
+  const rulesText = text(join(REFS, "rules.md"));
+  const rules = sections(rulesText);
+  const body = (id) => rules.get(id).lines.join("\n");
+  const srcBody = (id) => sourceLines(id).map((l) => l.quote).join("\n");
+  assert.ok(srcBody("DRP-007").includes("Understanding SC 3.3.8 Accessible Authentication (Minimum) (Level AA)"));
+  assert.ok(srcBody("DRP-007").includes("Examples of mechanisms that satisfy this criterion include: support for password entry by password managers"));
+  assert.ok(srcBody("DRP-005").includes("autoComplete: A string. Specifies one of the possible autocomplete behaviors."));
+  assert.ok(srcBody("DRP-002").includes("would give someone else access to sensitive information about the user"));
+  assert.ok(srcBody("DRP-002").includes("let them change their email address and confirm that instead"));
+  assert.ok(srcBody("DRP-002").includes("let them resend the activation email"));
+  assert.match(body("DRP-008"), /^- Severity: required when the code has a composition rule[^\n]*; recommended when the only failure is a maximum length below 64 characters/m);
+  assert.match(body("DRP-008"), /maxLength=\{20\}/);
+  assert.match(body("DRP-008"), /^- Evidence lines: composition line\?; limit line\?$/m);
+  assert.ok(!/or finished/.test(body("DRP-013")), "DRP-013 must not say a finished tour is shown again");
+  assert.ok(/on iOS, a tour the user skipped is shown again/.test(body("DRP-013")));
+  assert.ok(body("DRP-013").includes("`not checked on web`"));
+  assert.ok(body("DRP-016").includes("A form on one screen with several inputs counts."));
+  assert.ok(/^- State lines to cite: /m.test(body("DRP-016")));
+  const readme = text(join(ROOT, "README.md"));
+  assert.ok(readme.includes("answers lost when the user goes back"));
+  assert.ok(!/lost on refresh/.test(readme));
+  assert.ok(readme.includes("two required setup questions the board never reads"));
+  assert.ok(!/three required setup questions/.test(readme));
+  const exp = text(EXPECTED);
+  const d16 = expectedBlocks(exp).find((b) => b.id === "DRP-016").body.split("\n").find((l) => l.startsWith("- Evidence: "));
+  for (const n of [7, 8, 9, 10]) assert.ok(d16.includes(`src/pages/Setup.tsx:${n}\``), `DRP-016 evidence lacks Setup.tsx:${n}`);
+  assert.ok(d16.includes("src/pages/SignUp.tsx:9`"));
+  const templates = text(join(REFS, "templates.md"));
+  assert.ok(templates.includes("The lines of a `+` name go by file path in plain text order"));
+  assert.ok(rulesText.includes("This is the one ordering rule: names in the order given, and inside a `+` name by path, then line."));
+  assert.ok(!/in line order/.test(templates));
 });

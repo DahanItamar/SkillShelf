@@ -139,8 +139,8 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 ### DRP-016  recommended  src/pages/Setup.tsx:7
 - Anchor: `useState(0)`
 - Source: sources.md#DRP-016
-- Evidence: `src/pages/Setup.tsx:7` (`useState(0)`), `src/pages/SignUp.tsx:9` (`useState({`)
-- Why: the setup step and the sign-up answers live only in component state, so going back from either page and returning leaves empty fields. Reach: the GOV.UK back link page covers losing progress when a web user goes back; Android design guidance covers extensive forms and checkpoints on Android. No fetched page covers a refresh on the web. Quote: "Although browsers have a back button, some sites break when you use it - so many users avoid it, instead of losing their progress in a service."
+- Evidence: `src/pages/Setup.tsx:7` (`useState(0)`), `src/pages/Setup.tsx:8` (`useState("")`), `src/pages/Setup.tsx:9` (`useState("")`), `src/pages/Setup.tsx:10` (`useState("")`), `src/pages/SignUp.tsx:9` (`useState({`)
+- Why: the setup step and its three answers, and the sign-up form's answers, live only in component state, so going back from either page and returning leaves empty fields. Reach: the GOV.UK back link page covers losing progress when a web user goes back; Android design guidance covers extensive forms and checkpoints on Android. No fetched page covers a refresh on the web. Quote: "Although browsers have a back button, some sites break when you use it - so many users avoid it, instead of losing their progress in a service."
 - Fix: write the step and answers to `sessionStorage` on each change and read them back in the initial state.
 
 ### DRP-018  recommended  src/pages/Board.tsx:31
@@ -175,6 +175,7 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - DRP-007 on the sign-in form: no handler cancels paste there.
 - DRP-004 on the sign-in form: it asks for each value once.
 - DRP-014 theme step on `src/pages/Setup.tsx:37` (`<select required value={theme}`): not checked on web, because only mobile pages speak to theme and customization steps.
+- DRP-013 tour re-shown on a later launch: not checked on web, because the web-reaching page speaks of tutorials shown at launch or at random points, not of one shown again after being skipped.
 - DRP-016 refresh on web: not checked on web, because no fetched page covers it.
 
 Dropoff: 4 required, 15 recommended, 8 to confirm. Path: 7 steps, 11 required fields, 7 gates before first value. Read-only; nothing was run or changed. A reading of the code, not a prediction of conversion.
