@@ -21,9 +21,9 @@ Read `references/rules.md`. It holds the 19 checks (STP-001 to STP-019): what to
 
 ### 3. Read and run the checks
 - Search the whole project for the shapes in each rule, then read each hit and its caller in full before reporting. A search hit is a candidate, never a finding.
-- A finding needs file:line evidence from this project. If the answer is only in a store console (privacy answers, demo account, last uploaded build number, in-app purchase setup), put it under "Ask the owner" with the exact question.
+- A finding needs file:line evidence from this project. If the answer is only in a store console (privacy answers, demo account, last uploaded build number, in-app purchase setup, storefronts), put it under "Ask the owner" with the exact question. STP-012 is always an "Ask the owner" line, never a finding.
 - Dependency SDKs: read lock files and manifests. For the Apple privacy-manifest SDK list (STP-005), read the live Apple page named in `sources.md`; if it cannot be fetched, say so and report that check as not done.
-- Policy dates and levels (STP-014) change. Compare today's date with the live page named in `sources.md`; if it cannot be fetched, use the fetched values in `sources.md` and print their fetch date.
+- Policy dates and levels (STP-014) change. Compare today's date with the live page named in `sources.md`; if it cannot be fetched, use the fetched values in `sources.md` and print their fetch date. If today is after 2027-08-31 and the live page could not be fetched, report "not checked: requirement may have changed" instead of a finding.
 - Severity is exactly the word in the rule. Do not raise a rule to blocker because the project looks unfinished.
 
 ### 4. Write the report

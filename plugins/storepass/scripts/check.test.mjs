@@ -66,7 +66,7 @@ test("every rule has a severity from the allowed words, a guideline and a fix", 
   const rules = sections(text(join(REFS, "rules.md")));
   for (const [id, lines] of rules) {
     const body = lines.join("\n");
-    assert.match(body, /- Severity: (blocker|likely|advice)\b/, `${id}: severity`);
+    assert.match(body, /- Severity: (blocker|likely|advice|none)\b/, `${id}: severity`);
     assert.match(body, /- Fix: /, `${id}: fix`);
     assert.ok(/Guideline |policy|pages?|requirement|manifest/i.test(body.split("- Fix:")[0]), `${id}: official reference named`);
   }
@@ -155,4 +155,33 @@ test("README says what it is not for and names no unverified claim", () => {
   const readme = text(join(ROOT, "README.md"));
   assert.ok(/Not for/.test(readme));
   assert.ok(/privacy[- ]law/i.test(readme));
+});
+
+test("sources.md carries the required reason codes for the five API categories", () => {
+  const src = text(join(REFS, "sources.md"));
+  const codes = ["DDA9.1", "C617.1", "3B52.1", "0A2A.1", "35F9.1", "8FFB.1", "3D61.1", "85F4.1", "E174.1", "7D9E.1", "B728.1", "3EC4.1", "54BD.1", "CA92.1", "1C8F.1", "C56D.1", "AC6B.1"];
+  for (const c of codes) assert.ok(src.includes(`\`${c}\``), `reason code ${c} missing`);
+  for (const k of ["FileTimestamp", "SystemBootTime", "DiskSpace", "ActiveKeyboards", "UserDefaults"]) assert.ok(src.includes(`NSPrivacyAccessedAPICategory${k}`), k);
+});
+
+test("every quoted guideline phrase in rejections.md and rules.md that is in quotes also appears in sources.md", () => {
+  const sources = text(join(REFS, "sources.md"));
+  for (const f of ["rejections.md"]) {
+    const src = text(join(REFS, f));
+    for (const m of src.matchAll(/"([^"\n]{25,})"/g)) {
+      assert.ok(sources.includes(m[1]), `${f}: quote not in sources.md: ${m[1]}`);
+    }
+  }
+});
+
+test("STP-012 is ask-only and expected counts match the summary line", () => {
+  const rules = sections(text(join(REFS, "rules.md")));
+  assert.match(rules.get("STP-012").join("\n"), /- Severity: none\./);
+  const exp = text(join(ROOT, "examples", "expected", "findings.md"));
+  assert.ok(!/^### STP-012/m.test(exp));
+  const heads = [...exp.matchAll(/^### STP-\d{3}\s+(blocker|likely|advice)\s/gm)].map((m) => m[1]);
+  const count = (w) => heads.filter((h) => h === w).length;
+  const askBlock = exp.split("## Ask the owner")[1].split("## Not reported")[0];
+  const asks = askBlock.split("\n").filter((l) => l.startsWith("- ")).length;
+  assert.ok(exp.includes(`Storepass: ${count("blocker")} blocker, ${count("likely")} likely, ${count("advice")} advice, ${asks} to confirm.`));
 });

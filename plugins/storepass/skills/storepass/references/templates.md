@@ -21,7 +21,9 @@ Finding block:
 - Fix: add Sign in with Apple, or name the guideline exception that applies.
 ```
 
-Rules: one block per root location. Quote the line, not the file. A rule that could not be checked because a file is missing goes in "Ask the owner" with the file named. No score or percentage.
+Counting: `<b>`, `<l>` and `<a>` count finding blocks by their severity. `<o>` counts the lines under "Ask the owner", one per question. Advice lines inside a block (for example the Sign in with Apple token line under STP-010) are not counted. "Not checked" items are listed but not counted.
+
+One block per rule id and root location: the root location is the line where the defect starts (the call, the key, the permission, the string). Other lines that show the same defect are cited inside that block, not given their own. The same line caught by two different rules gets one block per rule. Quote the line, not the file. A rule that could not be checked because a file is missing goes in "Ask the owner" with the file named. No score or percentage.
 
 ## Reviewer notes draft
 

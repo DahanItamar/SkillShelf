@@ -27,14 +27,14 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 - Read: `PrivacyInfo.xcprivacy` in every bundle that holds an executable or dynamic library (app, extensions, frameworks); source for the APIs in the five categories (user defaults, file timestamps, system boot time, disk space, active keyboards); `Podfile.lock`, Swift package lock, and `ios/` folders of dependencies.
 - Fails when: an API from a category is called in the project's own code and `NSPrivacyAccessedAPITypes` has no entry for that category, or the entry has an empty or unsuitable reason list, or no `PrivacyInfo.xcprivacy` exists at all.
 - Severity: blocker. Apple privacy manifest and required reason API pages (no App Review guideline number).
-- Fix: add a dictionary with `NSPrivacyAccessedAPIType` and `NSPrivacyAccessedAPITypeReasons`. Quote the candidate reason text from the Apple page and let the owner choose; do not choose for them. Dependencies must carry their own manifest; report one that does not under STP-005.
+- Fix: add a dictionary with `NSPrivacyAccessedAPIType` and `NSPrivacyAccessedAPITypeReasons`. Name the candidate reason codes for the category from `sources.md` and let the owner choose; do not choose for them. Dependencies must carry their own manifest; report one that does not under STP-005.
 
 ### STP-004 Tracking and the App Tracking Transparency prompt
 - Read: `Info.plist` for `NSUserTrackingUsageDescription`, source for `requestTrackingAuthorization`, `PrivacyInfo.xcprivacy` for `NSPrivacyTracking` and `NSPrivacyTrackingDomains`, `app.json` plugins (for example `expo-tracking-transparency`).
 - Fails when: the ATT framework is called and the usage key is absent (the app crashes); or `NSPrivacyTracking` is true with no domains; or advertising or cross-company data sharing is present and no prompt exists; or any feature is blocked until tracking is allowed.
 - Severity: blocker. Guideline 5.1.2(i).
 - Fix: add the key with a specific string, call the prompt before any tracking, list the tracking domains, and keep every feature usable when the user declines tracking.
-- Deciding whether an SDK "tracks" is the owner's call; list the evidence (ad SDK, shared identifiers) and ask.
+- Deciding whether an SDK "tracks" is the owner's call. When SDKs that may share data with other companies are present and `NSPrivacyTracking` is false, do not make a finding; add to "Ask the owner": "Does <SDK name> use data for tracking as Apple defines it? `NSPrivacyTracking` is false at <file:line>."
 
 ### STP-005 SDKs Apple lists as needing a privacy manifest
 - Read: `Podfile.lock`, `Package.resolved`, `pubspec.lock`, `package.json`, `Cartfile`. Read the live Apple SDK list.
@@ -60,8 +60,9 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 ### STP-007 Digital goods paid outside the store billing
 - Read: paywall and checkout code, links opened from purchase screens, payment SDKs, the purchase/billing dependency.
 - Fails when: features, content, credits or subscriptions are unlocked by a web checkout, card form, coupon code or crypto, or a button or link sends the user to one, and no store billing path exists. Physical goods and services consumed outside the app are not this finding.
-- Severity: blocker. Guideline 3.1.1 (3.1.3 exceptions, 3.1.1(a) for entitled links); Google Payments policy.
-- Fix: route the unlock through the store billing; remove the link; or name the exception that applies and where the project proves it. Check the storefront-specific text in 3.1.1(a) before calling it blocker.
+- Severity: blocker for Google Play, and for Apple outside the United States storefront. Guideline 3.1.1 (3.1.3 exceptions, 3.1.1(a) for entitled links); Google Payments policy. On the United States storefront Apple's text does not require the entitlement for buttons, external links or calls to action (quoted in `sources.md`), so do not call a link-only case a blocker there.
+- Always add to "Ask the owner": "Which storefronts is this app released in?"
+- Fix: route the unlock through the store billing; remove the link; or name the exception that applies and where the project proves it.
 
 ### STP-008 Subscription disclosure and restore
 - Read: paywall screen, purchase code, restore code.
@@ -71,20 +72,21 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 
 ### STP-010 Account deletion
 - Read: sign-up code, settings and profile screens, the account API client.
-- Fails when: accounts can be created in the app and no in-app route starts deletion; or the only option is deactivate, a support email, a phone call or a chat; or Sign in with Apple tokens are not revoked on deletion; or there is no web link for Google's form.
+- Fails when: accounts can be created in the app and no in-app route starts deletion; or the only option is deactivate, a support email, a phone call or a chat; or there is no web link for Google's form.
 - Severity: blocker. Guideline 5.1.1(v); Google Play account deletion requirement.
 - Fix: add a clearly labelled delete action in account settings; delete the account record and associated personal data; warn about active subscriptions; provide the web link and fill the Play "Data deletion" questions.
+- Separate advice line, only when Sign in with Apple is used: Apple's page says apps "should use the Sign in with Apple REST API to revoke user tokens". Report it as one advice-level line in the same block, never as a reason to call the finding a blocker.
 
 ### STP-011 Placeholder and temporary content
 - Read: UI strings, assets, config, store listing text if present, URLs.
-- Fails when: lorem ipsum, "TODO", "coming soon" on a reachable screen, sample data shown as real, `example.com` or localhost or staging URLs in the release configuration, empty web pages, links that cannot work.
-- Severity: likely. Guideline 2.1(a).
+- Fails when: lorem ipsum, "TODO", "coming soon" on a reachable screen, sample data shown as real, a placeholder host (`example.com`), localhost or a staging URL in a link or endpoint the release build uses, empty web pages, links that cannot work. A placeholder URL that is the privacy policy link is reported here, not under STP-019. One block per rule; cite every placeholder line in it.
+- Severity: likely. Guideline 2.1(a) ("fully functional URLs").
 - Fix: replace or remove; hide unfinished screens behind code that does not ship.
 
 ### STP-012 Reviewer access
 - Read: auth code, route guards, onboarding, the review notes if given.
-- Fails when: parts of the app need sign-in, membership, a code, a location, hardware or a live back end, and the project gives no sign that credentials or instructions were prepared.
-- Severity: blocker for an app that cannot be used without sign-in, since a reviewer cannot proceed; list as "Ask the owner" because credentials live in the consoles. Guideline 2.1(a); Google Play app access instructions.
+- Raise the question when: parts of the app need sign-in, membership, a code, a location, hardware or a live back end.
+- Severity: none. Never a finding block, because credentials and notes live in the consoles. Always an "Ask the owner" line that cites the file:line of the sign-in gate and asks whether demo credentials, extra accounts, authentication codes and a running back end are in the review notes. Guideline 2.1(a); Google Play app access instructions.
 - Fix: the reviewer notes draft in `templates.md`; use placeholders, never real credentials.
 
 ### STP-013 Minimum functionality, web wrapper
@@ -95,7 +97,7 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 
 ### STP-019 Privacy policy link
 - Read: settings and about screens, onboarding, store metadata if given.
-- Fails when: no privacy policy link is reachable in the app, or the URL is a placeholder.
+- Fails when: no privacy policy link is reachable in the app. A placeholder URL is reported under STP-011.
 - Severity: likely. Guideline 5.1.1(i); Play Data safety form needs a policy link.
 - Fix: add the link in settings and wherever data is collected; add it in the store consoles. Whether the policy text meets any law is out of scope.
 
@@ -105,7 +107,8 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 - Read: `android/app/build.gradle` (or `build.gradle.kts`), `AndroidManifest.xml` `uses-sdk`, `app.json` `expo-build-properties`, Flutter, Unity and Godot Android export settings.
 - Fails when: the target is below the number the live page requires for new apps and updates on today's date.
 - Severity: blocker. Google Play target API level requirement.
-- Fix: raise the target and read the behaviour-change list for each version crossed. Read the live page for today's number; the dates in `sources.md` are the ones fetched on 2026-12-05.
+- Fix: raise the target and read the behaviour-change list for each version crossed.
+- Which number to use: read the live page first. If it cannot be fetched, use the values in `sources.md` and print their fetch date (2026-12-05). If today is after 2027-08-31 and the live page could not be fetched, do not report a finding: report "not checked: requirement may have changed".
 
 ### STP-015 Restricted permissions
 - Read: `AndroidManifest.xml` and any manifest from dependencies after merge if visible, `app.json` `android.permissions`.
@@ -127,9 +130,10 @@ A finding with no file:line evidence is not a finding. If the answer lives in a 
 
 ### STP-018 Version and build numbers
 - Read: `versionCode`, `versionName`, `CFBundleVersion`, `CFBundleShortVersionString`, `app.json` `version`, `ios.buildNumber`, `android.versionCode`, the changelog or last tag.
-- Fails when: the numbers equal the last released ones in the project's own history, or iOS and Android versions disagree with no reason.
-- Severity: likely. Google Play versionCode requirement; App Store Connect build upload page.
-- Fix: bump; ask the owner for the last uploaded numbers, since the stores hold them and the project may not.
+- Fails when: the project's own history (tags, changelog, an earlier committed value) shows `android.versionCode` or `versionCode` equal to a value already released. Google's page says you cannot upload with a `versionCode` already used.
+- Severity: likely. Google Play versionCode requirement. For iOS, `CFBundleVersion` unchanged since a released build is advice only (Apple's page says the build string uniquely identifies the build).
+- When the history does not show a released value, make no finding; add to "Ask the owner": "What are the last uploaded build number and versionCode?"
+- Fix: bump.
 
 ## Not covered on purpose
 Privacy and consumer law, policy text, store listing copy and ASO, screenshots, age ratings, export compliance, and content policy questions. Say so when the user asks.

@@ -39,7 +39,7 @@ Each heading is `id  severity  file:line`. The `Anchor` text must appear on that
 ### STP-007  blocker  src/Paywall.tsx:7
 - Anchor: `Linking.openURL`
 - Guideline: 3.1.1; Google Play Payments
-- Why: the screen offers "Unlock unlimited recipes" and the button opens a web checkout; no store billing path exists.
+- Why: the screen offers "Unlock unlimited recipes" and the button opens a web checkout; no store billing path exists. Blocker for Google Play and for Apple outside the United States storefront; see the storefront question below.
 
 ### STP-008  likely  src/Paywall.tsx:7
 - Anchor: `Subscribe`
@@ -59,7 +59,7 @@ Each heading is `id  severity  file:line`. The `Anchor` text must appear on that
 ### STP-011  likely  src/AboutScreen.tsx:6
 - Anchor: `Lorem ipsum`
 - Guideline: 2.1(a)
-- Why: placeholder text, and the privacy policy link at line 7 points to `example.com`.
+- Why: placeholder text, and the privacy policy link at line 7 points to `example.com`. The checkout link at `src/Paywall.tsx:7` and the API host at `src/auth.ts:2` also use `example.com` hosts, which are not functional URLs.
 
 ### STP-014  blocker  android/app/build.gradle:6
 - Anchor: `targetSdkVersion 34`
@@ -82,11 +82,13 @@ Each heading is `id  severity  file:line`. The `Anchor` text must appear on that
 - Why: the activity (and the receiver at line 13) have an intent filter and no `android:exported`.
 
 ## Ask the owner
-- STP-012: the app needs sign-in (`src/auth.ts`). Which demo account will the reviewer use, does it have a subscription state to test, is the back end running during review?
-- STP-018: `versionName` 2.0.0 with `versionCode` 1 and build number 1. What were the last uploaded build number and `versionCode`?
+- STP-004: do Facebook sign-in, OneSignal or the other SDKs in `ios/Podfile.lock` use data for tracking as Apple defines it? `NSPrivacyTracking` is false at `ios/Planted/PrivacyInfo.xcprivacy:6`.
+- STP-007: which storefronts is the app released in? The checkout link is a blocker outside the United States storefront on Apple and on Google Play.
+- STP-012: the app needs sign-in (`src/auth.ts:1`). Which demo account will the reviewer use, does it have an expired-subscription state to test, is the back end running during review?
+- STP-018: `versionName` 2.0.0 with `versionCode` 1 and build number 1; the project has no history to show a reused value. What were the last uploaded build number and `versionCode`?
 
 ## Not reported
 - STP-013: native screens exist; nothing suggests a web wrapper.
-- STP-019: a privacy policy link exists at `src/AboutScreen.tsx:7`; its placeholder host is reported under STP-011.
+- STP-019: a privacy policy link is reachable at `src/AboutScreen.tsx:7`; its placeholder host is reported under STP-011.
 
-Storepass: 7 blocker, 7 likely, 1 advice, 2 to confirm. Read-only; nothing was run or changed. A reading of the project, not a promise of approval.
+Storepass: 7 blocker, 7 likely, 1 advice, 4 to confirm. Read-only; nothing was run or changed. A reading of the project, not a promise of approval.
