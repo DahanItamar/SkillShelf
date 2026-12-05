@@ -11,7 +11,7 @@ Each heading is `id  severity  file:line`. The `Anchor` text must appear on that
 
 | # | Step | Where | Required inputs | Gate |
 |---|---|---|---|---|
-| 1 | Landing: the only action is Get started | `src/pages/Landing.tsx:8` (`<Link to="/signup">`) | - | - |
+| 1 | Landing: Get started leads to sign-up | `src/pages/Landing.tsx:8` (`<Link to="/signup">`) | - | - |
 | 2 | Sign-up form | `src/pages/SignUp.tsx:38` (`<form onSubmit={submit}>`) | 8: email, confirm email, username, password, confirm password, phone, company, date of birth | account creation |
 | 3 | Email confirmation page | `src/Gate.tsx:7` (`session.emailVerified`) | - | email verification |
 | 4 | Product tour, 6 slides | `src/pages/Welcome.tsx:4` (`const slides = [`) | - | tour |
@@ -26,9 +26,9 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 ### DRP-005  required  src/pages/SignUp.tsx:40
 - Anchor: `id="email"`
 - Source: sources.md#DRP-005
-- Evidence: `src/pages/SignUp.tsx:40` (`id="email"`), `src/pages/SignUp.tsx:46` (`id="password"`), `src/pages/SignUp.tsx:50` (`id="phone"`)
-- Why: the email, new-password and telephone inputs carry no autocomplete token, so browsers and password managers cannot tell what they collect. Quote: "The purpose of each input field collecting information about the user can be programmatically determined when:"
-- Fix: add `autoComplete="email"`, `autoComplete="new-password"` on both password inputs and `autoComplete="tel"`.
+- Evidence: `src/pages/SignUp.tsx:40` (`id="email"`), `src/pages/SignUp.tsx:42` (`id="confirm-email"`), `src/pages/SignUp.tsx:44` (`id="username"`), `src/pages/SignUp.tsx:46` (`id="password"`), `src/pages/SignUp.tsx:48` (`id="confirm-password"`), `src/pages/SignUp.tsx:50` (`id="phone"`), `src/pages/SignUp.tsx:52` (`id="company"`), `src/pages/SignUp.tsx:54` (`id="birthdate"`)
+- Why: none of the eight sign-up inputs carries an autocomplete token, so browsers and password managers cannot tell what they collect. WCAG 1.3.5 is a Level AA criterion. Quote: "The purpose of each input field collecting information about the user can be programmatically determined when:"
+- Fix: add `autoComplete="email"` on lines 40 and 42, `"username"` on 44, `"new-password"` on 46 and 48, `"tel"` on 50, `"organization"` on 52 and `"bday"` on 54.
 
 ### DRP-007  required  src/pages/SignUp.tsx:46
 - Anchor: `onPaste={(e) => e.preventDefault()}`
@@ -48,21 +48,21 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - Anchor: `session.expiresAt < Date.now()`
 - Source: sources.md#DRP-017
 - Evidence: `src/Gate.tsx:6` (`session.expiresAt < Date.now()`), `src/pages/Login.tsx:10` (`if (readSession()) return <Navigate to="/app" replace />`)
-- Why: a user whose stored session has expired is sent from the app to sign-in, and sign-in sends anyone with a stored session straight back to the app, so neither page ever renders. Quote: "A client SHOULD detect and intervene in cyclical redirections"
+- Why: a user whose stored session has expired is sent from the app to sign-in, and sign-in sends anyone with a stored session straight back to the app, so neither page ever renders. Reach: RFC 9110 covers HTTP 3xx redirects and says a client should detect redirect loops; it does not cover redirects made by client-side router code. The severity rests on the path not being completable, not on the RFC. Quote: "A client SHOULD detect and intervene in cyclical redirections"
 - Fix: in `Login.tsx` test the same condition as the gate (`session && session.expiresAt >= Date.now()`), or clear the stored session when the gate rejects it.
 
 ### DRP-001  recommended  src/Gate.tsx:6
 - Anchor: `<Navigate to="/login" replace />`
 - Source: sources.md#DRP-001
-- Evidence: `src/Gate.tsx:6` (`<Navigate to="/login" replace />`), `src/pages/Landing.tsx:8` (`<Link to="/signup">`), `src/pages/Board.tsx:6` (`localStorage.getItem(KEY)`)
-- Why: the board is behind sign-in and the landing page offers only an account, yet tasks are kept in the browser's own storage, so nothing about the first task needs an identity. Quote: "People often abandon apps when they're forced to sign in before they can do anything useful."
+- Evidence: `src/Gate.tsx:6` (`<Navigate to="/login" replace />`), `src/pages/Board.tsx:6` (`localStorage.getItem(KEY)`), `src/pages/Landing.tsx:8` (`<Link to="/signup">`)
+- Why: the board is behind sign-in and the landing page offers only an account or sign-in, yet tasks are kept in the browser's own storage, so nothing about the first task needs an identity. Quote: "People often abandon apps when they're forced to sign in before they can do anything useful."
 - Fix: render `Board` for a signed-out visitor and ask for an account on the first action that needs one, such as syncing.
 
 ### DRP-002  recommended  src/Gate.tsx:7
 - Anchor: `session.emailVerified`
 - Source: sources.md#DRP-002
-- Evidence: `src/Gate.tsx:7` (`session.emailVerified`), `src/pages/VerifyEmail.tsx:19` (`You cannot use Tidyboard until you open it.`)
-- Why: an unconfirmed user cannot reach the board at all, and one who cannot get the email is stuck. Quote: "In a blocking loop, the user cannot use the service until they've confirmed their email address."
+- Evidence: `src/Gate.tsx:7` (`session.emailVerified`), `src/pages/VerifyEmail.tsx:21` (`You cannot use Tidyboard until you open it.`)
+- Why: an unconfirmed user cannot reach the board at all, and one who cannot get the email is stuck. Reach: the one page is the GOV.UK Design System pattern, which says it is guidance for government teams that build online services; it is a design pattern, not a measured result for other apps. Quote: "In a blocking loop, the user cannot use the service until they've confirmed their email address."
 - Fix: drop the `emailVerified` redirect from the gate, show a reminder on the board with a resend action, and keep the check only on actions that need a confirmed address.
 
 ### DRP-003  recommended  src/pages/SignUp.tsx:44
@@ -82,9 +82,9 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 ### DRP-006  recommended  src/pages/SignUp.tsx:40
 - Anchor: `type="text"`
 - Source: sources.md#DRP-006
-- Evidence: `src/pages/SignUp.tsx:40` (`type="text"`), `src/pages/SignUp.tsx:50` (`type="text"`)
-- Why: the email and phone inputs are plain text, so a phone shows the full keyboard and the browser cannot check the address. Quote: "You should also use the appropriate type attribute to provide the right keyboard on mobile"
-- Fix: `type="email"` on line 40 and `type="tel"` on line 50.
+- Evidence: `src/pages/SignUp.tsx:40` (`type="text"`), `src/pages/SignUp.tsx:42` (`type="text"`), `src/pages/SignUp.tsx:50` (`type="text"`)
+- Why: the email, confirm email and phone inputs are plain text, so a phone shows the full keyboard and the browser cannot check the address. Quote: "You should also use the appropriate type attribute to provide the right keyboard on mobile"
+- Fix: `type="email"` on lines 40 and 42 and `type="tel"` on line 50.
 
 ### DRP-009  recommended  src/pages/SignUp.tsx:29
 - Anchor: `Password must be 8 to 16 characters`
@@ -93,17 +93,17 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - Why: the rules appear only in the message that follows a rejected submit, so a user learns them one failure late. Quote: "State the password requirements, and make sure that the user can see them the entire time that the field is selected."
 - Fix: render the rule text under the password input while it has focus. If DRP-008 is fixed there is one short rule to show.
 
-### DRP-010  recommended  src/pages/SignUp.tsx:46
+### DRP-010  recommended  src/pages/Login.tsx:30
 - Anchor: `type="password"`
 - Source: sources.md#DRP-010
-- Evidence: `src/pages/SignUp.tsx:46` (`type="password"`), `src/pages/Login.tsx:30` (`type="password"`)
-- Why: both password inputs are always masked and no control reveals them. Quote: "Allow users to unmask the password"
+- Evidence: `src/pages/Login.tsx:30` (`type="password"`), `src/pages/SignUp.tsx:46` (`type="password"`), `src/pages/SignUp.tsx:48` (`type="password"`)
+- Why: all three password inputs are always masked and no control reveals them. Quote: "Allow users to unmask the password"
 - Fix: add a `type="button"` control beside each input that switches the input between `password` and `text`.
 
-### DRP-011  recommended  src/pages/SignUp.tsx:38
-- Anchor: `<form onSubmit={submit}>`
+### DRP-011  recommended  src/pages/Login.tsx:25
+- Anchor: `<GoogleLogin`
 - Source: sources.md#DRP-011
-- Evidence: `src/pages/SignUp.tsx:38` (`<form onSubmit={submit}>`), `src/pages/Login.tsx:25` (`<GoogleLogin`)
+- Evidence: `src/pages/Login.tsx:25` (`<GoogleLogin`), `src/pages/SignUp.tsx:38` (`<form onSubmit={submit}>`)
 - Why: sign-in offers Google, sign-up offers only the long form. Quote: "However, you should also enable users to sign in using a third-party identity provider, also known as federated login."
 - Fix: render `GoogleLogin` above the form on the sign-up page and send it to the same `finish` path.
 
@@ -111,27 +111,27 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - Anchor: `Notification.requestPermission()`
 - Source: sources.md#DRP-012
 - Evidence: `src/pages/Board.tsx:11` (`Notification.requestPermission()`), `src/pages/Board.tsx:12` (`navigator.geolocation.getCurrentPosition`)
-- Why: two permission requests run the moment the first screen mounts, before the user has done anything that uses notifications or location. Quote: "Avoid requesting permission at launch unless the data or resource is required for your app to function."
+- Why: two permission requests run the moment the first screen mounts, before the user has done anything that uses notifications or location. Reach: web (web.dev), iOS (Apple), Android (Android and Nielsen Norman Group pages on mobile apps). Quote: "Avoid requesting permission at launch unless the data or resource is required for your app to function."
 - Fix: delete both calls from the mount effect and call each from the handler of the feature that needs it, with a short reason shown first.
 
 ### DRP-013  recommended  src/pages/Welcome.tsx:4
 - Anchor: `const slides = [`
 - Source: sources.md#DRP-013
 - Evidence: `src/pages/Welcome.tsx:4` (`const slides = [`), `src/pages/Welcome.tsx:21` (`{last ? "Done" : "Next"}`)
-- Why: the tour has 6 slides on the only path to the board and its one button is Next or Done, with no way to skip. Quote: "ensure there's a highly visible Skip option"
+- Why: the tour has 6 slides on the only path to the board and its one button is Next or Done, with no way to skip. Reach: the Nielsen Norman Group tutorials page speaks of apps and products in general; its onboarding page and the Apple and Android pages speak of mobile apps. No fetched page speaks only of web sites. Quote: "ensure there's a highly visible Skip option"
 - Fix: add a skip button that calls `navigate("/setup")` on every slide, or remove the route and show tips inside the board.
 
-### DRP-014  recommended  src/pages/Setup.tsx:37
-- Anchor: `<select required value={theme}`
+### DRP-014  recommended  src/pages/Setup.tsx:23
+- Anchor: `<select required value={role}`
 - Source: sources.md#DRP-014
-- Evidence: `src/pages/Setup.tsx:37` (`<select required value={theme}`), `src/pages/Setup.tsx:23` (`<select required value={role}`), `src/pages/Setup.tsx:30` (`<select required value={teamSize}`)
-- Why: role, team size and colour theme are required before the board, and the board reads none of them. Quote: "Postpone nonessential setup flows or customization steps."
+- Evidence: `src/pages/Setup.tsx:23` (`<select required value={role}`), `src/pages/Setup.tsx:30` (`<select required value={teamSize}`), `src/pages/Setup.tsx:37` (`<select required value={theme}`), `src/pages/Setup.tsx:43` (`disabled={[!role, !teamSize, !theme][step]}`)
+- Why: role, team size and colour theme are each required before the board, because the button stays disabled until each is chosen, and the board reads none of them. Reach: the Apple and Nielsen Norman Group onboarding pages speak of mobile apps; one Nielsen Norman Group sentence about starting to use the product right away is general. No fetched page speaks only of web sites. Quote: "Postpone nonessential setup flows or customization steps."
 - Fix: skip the setup route in the gate, apply a default theme, and move the three questions to settings.
 
-### DRP-015  recommended  src/pages/Board.tsx:36
-- Anchor: `No tasks yet.`
+### DRP-015  recommended  src/pages/Board.tsx:14
+- Anchor: `event.key === "n"`
 - Source: sources.md#DRP-015
-- Evidence: `src/pages/Board.tsx:36` (`No tasks yet.`), `src/pages/Board.tsx:14` (`event.key === "n"`)
+- Evidence: `src/pages/Board.tsx:14` (`event.key === "n"`), `src/pages/Board.tsx:36` (`No tasks yet.`)
 - Why: the first screen says there are no tasks and offers nothing to click; the only way to add one is the n key, which the screen never mentions. Quote: "Do not default to totally empty states."
 - Fix: in the empty branch render a button that calls `setComposing(true)`, labelled "Add your first task".
 
@@ -139,14 +139,14 @@ Counts: 7 steps, 11 required fields, 7 gates before first value. The first-value
 - Anchor: `useState(0)`
 - Source: sources.md#DRP-016
 - Evidence: `src/pages/Setup.tsx:7` (`useState(0)`), `src/pages/SignUp.tsx:9` (`useState({`)
-- Why: the setup step and the sign-up answers live only in component state, so a refresh or the back button returns the user to empty fields. Quote: "If a user accidentally backs out of an extensive form, requiring them to re-enter exhaustive information can lead to high abandonment rates."
+- Why: the setup step and the sign-up answers live only in component state, so a refresh or the back button returns the user to empty fields. Reach: Android design guidance only. No fetched page covers web forms. Quote: "If a user accidentally backs out of an extensive form, requiring them to re-enter exhaustive information can lead to high abandonment rates."
 - Fix: write the step and answers to `sessionStorage` on each change and read them back in the initial state.
 
 ### DRP-018  recommended  src/pages/Board.tsx:31
 - Anchor: `Rate us five stars.`
 - Source: sources.md#DRP-018
 - Evidence: `src/pages/Board.tsx:31` (`Rate us five stars.`)
-- Why: a rating request opens over the first screen before any task exists. Quote: "Prefer letting people experience your app or game before prompting them for ratings or purchases."
+- Why: a rating request opens over the first screen before any task exists. Reach: the Nielsen Norman Group page speaks of popups on websites and applications; the Apple page speaks of ratings and purchases in apps and games. Quote: "Prefer letting people experience your app or game before prompting them for ratings or purchases."
 - Fix: start `rate` as false and set it to true after the first task is added.
 
 ### DRP-019  recommended  src/pages/Login.tsx:30

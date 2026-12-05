@@ -40,7 +40,7 @@ export function Setup() {
           <option value="dark">Dark</option>
         </select>
       )}
-      <button onClick={() => (step === 2 ? finish() : setStep(step + 1))}>{step === 2 ? "Finish" : "Next"}</button>
+      <button disabled={[!role, !teamSize, !theme][step]} onClick={() => (step === 2 ? finish() : setStep(step + 1))}>{step === 2 ? "Finish" : "Next"}</button>
     </main>
   );
 }

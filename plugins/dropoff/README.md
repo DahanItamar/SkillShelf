@@ -18,11 +18,11 @@ Users sign up and do not come back. Too many drop off at the sign-up form. The c
 
 It is plain Markdown. No dependencies, no build step, no hooks. Nothing runs at install.
 
-**Not for:** how screens look, generic loading, empty and error states, legal consent and privacy law, marketing copy, analytics setup. Dropoff is about the first-run path and its friction. The one empty screen it checks is the first screen after sign-up.
+**Not for:** how screens look, generic loading, empty and error states, legal consent and privacy law, marketing copy, analytics setup, app store submission checks such as permission strings and privacy forms. Dropoff is about the first-run path and its friction. The one empty screen it checks is the first screen after sign-up.
 
 ## What it does
 
-- Asks what the first value is, in one sentence, unless you already said. It does not guess.
+- Asks what the first value is, in one sentence, unless you already said. If no answer can be had it prints the moment it assumed and keeps every finding that depends on it as a question for you.
 - Reads the real code of a web or mobile app: routes, screens, forms, auth flow, redirects, guards, onboarding steps and the first screen after sign-up.
 - Prints a numbered path map. Each step has the file:line that renders or enforces it, the inputs the user must fill, and the gate on it (account, email confirmation, mandatory profile, tour, permission prompt, paywall).
 - Prints three counts: steps, required fields, gates before first value. It gives no limit and no score, because no source gives one.
@@ -37,22 +37,22 @@ It is plain Markdown. No dependencies, no build step, no hooks. Nothing runs at 
 |---|---|---|
 | DRP-001 | Account required before any value | Nielsen Norman Group, Apple, web.dev |
 | DRP-002 | Email confirmation blocks first use | GOV.UK Design System |
-| DRP-003 | Sign-up asks for more than it needs | web.dev, Android, Baymard |
+| DRP-003 | Sign-up asks for more than it needs | web.dev, Android, Nielsen Norman Group |
 | DRP-004 | Email or password typed twice | web.dev |
 | DRP-005 | Sign-up and sign-in fields do not name their purpose | WCAG 1.3.5, web.dev |
 | DRP-006 | Email and phone fields use the wrong input type | web.dev |
-| DRP-007 | Pasting into the password field is blocked | WCAG 3.3.8, OWASP, web.dev |
-| DRP-008 | Password composition rules or a short maximum | OWASP, web.dev |
+| DRP-007 | Pasting into the password field is blocked | WCAG 3.3.8, OWASP, NIST, web.dev |
+| DRP-008 | Password composition rules or a short maximum | NIST, OWASP, web.dev |
 | DRP-009 | Password rules shown only after a failed submit | Nielsen Norman Group, Android, Baymard |
 | DRP-010 | No way to show the password | web.dev, Nielsen Norman Group |
 | DRP-011 | Sign-up offers fewer ways in than sign-in | web.dev, Apple, Android |
-| DRP-012 | Permission asked before the feature that needs it | Apple, Nielsen Norman Group, Android |
+| DRP-012 | Permission asked before the feature that needs it | web.dev, Apple, Nielsen Norman Group, Android |
 | DRP-013 | Mandatory tour without a skip | Nielsen Norman Group, Apple, Android |
 | DRP-014 | Nonessential setup required before first value | Apple, Nielsen Norman Group |
 | DRP-015 | First screen is empty with no next action | Nielsen Norman Group |
 | DRP-016 | Progress lost on back or refresh | Android |
 | DRP-017 | Redirect loop between sign-in and the app | RFC 9110 |
-| DRP-018 | Rating or purchase prompt before first value | Apple |
+| DRP-018 | Rating or purchase prompt before first value | Nielsen Norman Group, Apple |
 | DRP-019 | No password recovery path from sign-in | web.dev, Android |
 
 Four rules are **required**: a cited standard or security requirement is not met, or the path cannot be completed. The rest are **recommended**: the path can be completed and the page advises against the shape.
@@ -72,7 +72,7 @@ Output order: scope and first value, path map with counts, findings, "Ask the ow
 
 ## Proof scenario
 
-[`examples/planted/`](examples/planted/) is a small React app, a task board called Tidyboard, with a deliberately bad first run: an account wall around a board that stores its tasks in the browser, a confirmation email that blocks the app, a sign-up form with eight required fields and a repeated email and password, paste blocked, a composition rule and a 16-character cap, rules shown only after a failed submit, no show-password control, no Google button where sign-in has one, a six-slide tour with no skip, three required setup questions the board never reads, two permission prompts and a rating request the moment the first screen opens, an empty first screen with nothing to click, answers lost on refresh, a redirect loop for an expired session and no forgot-password link. That is 19 findings on 7 steps, 11 required fields and 7 gates. Five questions only the owner can answer are listed.
+[`examples/planted/`](examples/planted/) is a small React app, a task board called Tidyboard, with a deliberately bad first run: an account wall around a board that stores its tasks in the browser, a confirmation email that blocks the app, a sign-up form with eight required fields and a repeated email and password, paste blocked, a composition rule and a 16-character cap, rules shown only after a failed submit, no show-password control, no Google button where sign-in has one, a six-slide tour with no skip, three required setup questions the board never reads, two permission prompts and a rating request the moment the first screen opens, an empty first screen with nothing to click, answers lost on refresh, a redirect loop for an expired session and no forgot-password link. That is 19 findings on 7 steps, 11 required fields and 7 gates. Five questions only the owner can answer are listed. Run it as `/dropoff first value: a user creates their first task`.
 
 [`examples/expected/findings.md`](examples/expected/findings.md) is the expected report. **It was written by hand from reading the files, not recorded from a model run.** A real run can differ in wording and order.
 
@@ -106,7 +106,7 @@ The slash command is where the tool supports skill commands. Or say "why do user
 ## Limits
 
 - **A reading, not a measurement.** It cannot see analytics, funnels, backend rules, email delivery or real users, and it never says how many users a finding costs.
-- **Sources have their own reach.** Baymard's figures describe online checkout, the GOV.UK page is written for government services, and the Apple and Android pages describe their platforms. Each rule says where it reaches.
+- **Sources have their own reach.** Baymard's figures describe online checkout, the GOV.UK page is written for government services, and the Apple and Android pages describe their platforms. Seven rules carry a `Reach:` line, and a finding copies it so you can weigh it.
 - **HTML only for two rules.** DRP-005 and DRP-006 are about HTML attributes; native form attributes are reported as not checked.
 - **No thresholds.** No page gave a limit for slides, steps or fields, so counts are reported and never rated.
 - **Pages move.** The quotes in `sources.md` were fetched on 2026-12-05.

@@ -28,6 +28,7 @@ const HOSTS = [
   "developers.google.com",
   "developer.mozilla.org",
   "react.dev",
+  "pages.nist.gov",
 ];
 
 function walk(dir) {
@@ -170,6 +171,9 @@ test("expected findings: ids exist, severity matches the rule, anchors sit on th
     assert.ok(pairs.length >= 1, `${b.id}: no evidence pairs`);
     assert.equal(`${pairs[0][1]}:${pairs[0][2]}`, `${b.file}:${b.line}`, `${b.id}: first evidence is not the heading`);
     assert.equal(pairs[0][3], anchor, `${b.id}: first evidence anchor differs from Anchor`);
+    const keys = pairs.map((x) => [x[1], Number(x[2])]);
+    const sorted = [...keys].sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]));
+    assert.deepEqual(keys, sorted, `${b.id}: evidence is not sorted by file path then line`);
     assert.ok(b.body.includes(`- Source: sources.md#${b.id}\n`), `${b.id}: source line`);
     assert.match(b.body, /^- Fix: /m, `${b.id}: fix`);
     assert.match(b.body, /^- Why: /m, `${b.id}: why`);
@@ -349,4 +353,94 @@ test("claims that carry a quote in sources.md are the ones the rules rely on", (
   for (const q of need) assert.ok(src.includes(q), `missing quote: ${q}`);
   const rules = text(join(REFS, "rules.md"));
   assert.ok(/no page gave a limit|no page gives a limit/i.test(rules + text(join(REFS, "sources.md")) + text(join(ROOT, "README.md"))));
+});
+
+test("rules with a Reach line: the expected report copies it, README counts them, and the limits are stated", () => {
+  const rules = sections(text(join(REFS, "rules.md")));
+  const reach = new Map();
+  for (const [id, { lines }] of rules) {
+    const m = lines.join("\n").match(/^- Reach: (.+)$/m);
+    if (m) reach.set(id, m[1]);
+  }
+  assert.deepEqual([...reach.keys()], ["DRP-002", "DRP-012", "DRP-013", "DRP-014", "DRP-016", "DRP-017", "DRP-018"]);
+  for (const b of expectedBlocks(text(EXPECTED))) {
+    if (reach.has(b.id)) assert.ok(b.body.includes(`Reach: ${reach.get(b.id)} Quote: "`), `${b.id}: Reach not copied before the quote`);
+    else assert.ok(!/Reach: /.test(b.body), `${b.id}: Reach on a rule without one`);
+  }
+  assert.ok(text(join(ROOT, "README.md")).includes("Seven rules carry a `Reach:` line"));
+  assert.match(reach.get("DRP-016"), /Android design guidance only/);
+  assert.match(reach.get("DRP-017"), /does not cover redirects made by client-side router code/);
+  assert.match(reach.get("DRP-002"), /government teams that build online services/);
+  assert.match(reach.get("DRP-014"), /mobile apps/);
+  assert.match(reach.get("DRP-013"), /mobile apps/);
+  const src = sections(text(join(REFS, "sources.md")));
+  const body = (id) => src.get(id).lines.join("\n");
+  assert.ok(body("DRP-002").includes("This guidance is for government teams that build online services."));
+  assert.ok(body("DRP-012").includes("Never ask on page load or without user interaction"));
+  assert.ok(body("DRP-017").includes("The 3xx (Redirection) class of status code"));
+  assert.ok(body("DRP-018").includes("never show a popup before users can glean value"));
+  for (const l of src.get("DRP-016").lines.filter((x) => x.startsWith("- https"))) assert.ok(l.startsWith("- https://developer.android.com/"), "DRP-016 rests on Android pages only");
+  assert.ok(!/pixiv/.test(text(join(REFS, "sources.md")).split("## Looked for and dropped")[0]), "an unused case study is cited");
+  assert.ok(!/baymard/.test(body("DRP-003")), "DRP-003 cites a source its text does not use");
+  const rulesText = text(join(REFS, "rules.md"));
+  assert.ok(!/baymard/i.test(sections(rulesText).get("DRP-003").lines.join("\n")));
+});
+
+test("the rules that depend on the first value are exactly the ones whose text names it, and every doc lists the same ones", () => {
+  const rulesText = text(join(REFS, "rules.md"));
+  const listed = rulesText.match(/Rules that depend on the first value[^:]*: ([^.]+)\./)[1].split(", ").map((x) => x.trim());
+  const found = [];
+  for (const [id, { lines }] of sections(rulesText)) {
+    const body = lines.filter((l) => /^- (Applies|Fails when|Ask): /.test(l)).join("\n").replace(/first-value/g, "first value");
+    if (/first value/.test(body)) found.push(id);
+  }
+  assert.deepEqual(listed, found);
+  assert.ok(text(join(REFS, "templates.md")).includes(`(${listed.join(", ")})`));
+});
+
+test("templates define the heading line and the first-value row, and agree with the expected report", () => {
+  const templates = text(join(REFS, "templates.md"));
+  assert.ok(templates.includes("The heading carries the first evidence line, and `Anchor` is that line's quoted code."));
+  assert.ok(templates.includes("Sort the evidence by file path"));
+  assert.ok(templates.includes("The last row is always the first-value action, with its own row even when it happens on the first screen the user reaches"));
+  const { rows } = pathMap(text(EXPECTED));
+  assert.equal(rows[rows.length - 1][4], "-");
+  assert.ok(/first value/i.test(rows[rows.length - 1][1]));
+  const row1 = templates.match(/^\| 1 \| ([^|]+) \|/m)[1].trim();
+  assert.equal(row1, rows[0][1]);
+  assert.ok(!/the only action/i.test(templates + text(EXPECTED)));
+});
+
+test("planted fixture truth: setup enforces its required fields, and email confirmation can complete", () => {
+  const setup = text(join(PLANTED, "src", "pages", "Setup.tsx"));
+  assert.equal((setup.match(/<select required /g) ?? []).length, 3);
+  assert.ok(/<button disabled=\{\[!role, !teamSize, !theme\]\[step\]\}/.test(setup), "setup button must be disabled until the step's answer exists");
+  const verify = text(join(PLANTED, "src", "pages", "VerifyEmail.tsx"));
+  assert.ok(verify.includes('fetch("/api/session")') && /writeSession\(latest\)/.test(verify), "confirmation check must refresh the stored session");
+  const expected = text(EXPECTED);
+  assert.ok(expected.includes("because the button stays disabled until each is chosen"));
+});
+
+test("DRP-005 names the username token and WCAG level; severity wording matches the sources", () => {
+  const rules = sections(text(join(REFS, "rules.md")));
+  const r5 = rules.get("DRP-005").lines.join("\n");
+  for (const t of ["`username`", "`organization`", "`bday`", "`name`", "`given-name`", "`family-name`", "Level AA"]) assert.ok(r5.includes(t), `DRP-005 lacks ${t}`);
+  const src = sections(text(join(REFS, "sources.md")));
+  const s5 = src.get("DRP-005").lines.join("\n");
+  for (const q of ["username - A username", "name - Full name", "given-name - Given name", "family-name - Family name", "organization - Company name", "bday - Birthday", "(Level AA)"]) assert.ok(s5.includes(q), `DRP-005 sources lack ${q}`);
+  assert.match(rules.get("DRP-007").lines.join("\n"), /Understanding document for 3\.3\.8, which explains the criterion rather than being the criterion/);
+  assert.ok(src.get("DRP-007").lines.join("\n").includes("copy and paste to reduce the cognitive burden of re-typing."));
+  assert.ok(src.get("DRP-007").lines.join("\n").includes("pages.nist.gov") && src.get("DRP-008").lines.join("\n").includes("SHALL NOT impose other composition rules"));
+  assert.match(rules.get("DRP-008").lines.join("\n"), /NIST SP 800-63B says verifiers SHALL NOT impose other composition rules/);
+  assert.match(rules.get("DRP-017").lines.join("\n"), /not a requirement on router code/);
+});
+
+test("README and skill agree on the first value and the store-review boundary", () => {
+  const readme = text(join(ROOT, "README.md"));
+  const skill = text(join(SKILL_DIR, "SKILL.md"));
+  assert.ok(!/It does not guess/.test(readme), "README contradicts the assume-and-ask step");
+  assert.ok(readme.includes("`/dropoff first value: a user creates their first task`"));
+  assert.ok(readme.includes("app store submission checks") && skill.includes("app store submission checks"));
+  assert.ok(/NIST/.test(skill) && /React/.test(skill));
+  assert.ok(skill.includes("print it as assumed"));
 });

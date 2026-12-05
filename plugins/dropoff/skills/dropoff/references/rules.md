@@ -11,6 +11,10 @@ A finding needs file:line evidence from this project. A search hit is a candidat
 
 The first value is the moment the owner names. Every rule that mentions "before first value" counts only what the user must pass before that moment.
 
+Rules that depend on the first value, and so raise no finding until it is given or assumed and confirmed: DRP-001, DRP-002, DRP-003, DRP-012, DRP-013, DRP-014, DRP-018. All other rules read the code alone.
+
+A `Reach:` line says where the cited pages speak. When a rule has one, copy it into the finding's Why as `Reach: <that sentence>`, whether or not the project is inside it, so the reader can weigh the finding.
+
 ## Account and sign-up form
 
 ### DRP-001 Account required before any value
@@ -23,6 +27,7 @@ The first value is the moment the owner names. Every rule that mentions "before 
 
 ### DRP-002 Email confirmation blocks first use
 - Applies: web and mobile. Only when the guard enforces confirmation in client code you can read; a block enforced only by the server is "not checked".
+- Reach: the one page is the GOV.UK Design System pattern, which says it is guidance for government teams that build online services; it is a design pattern, not a measured result for other apps.
 - Read: guards and redirects that test a verified or confirmed flag; the screen that tells the user to check their email.
 - Fails when: a guard sends a signed-in, unconfirmed user to a screen from which the first value cannot be reached, and nothing in the first-value code needs a confirmed address.
 - Severity: recommended.
@@ -46,9 +51,9 @@ The first value is the moment the owner names. Every rule that mentions "before 
 
 ### DRP-005 Sign-up and sign-in fields do not name their purpose
 - Applies: HTML forms (web, and web views). Native form attributes are not covered: report them as not checked.
-- Read: every input on the sign-up and sign-in screens that collects the user's name, email, telephone number, username or password. In JSX the attribute is written `autoComplete`.
-- Fails when: such an input has no autocomplete token that names its purpose, or has `off`. Expected tokens: `email` (or `username` on the sign-in identifier), `new-password` on every password input of a sign-up form, `current-password` on the sign-in password input, `name`, `given-name`, `family-name`, `tel` for those fields.
-- Severity: required, because WCAG 1.3.5 is a conformance criterion for these fields.
+- Read: every input on the sign-up and sign-in screens that collects information about the user: name, email, telephone number, username, company, date of birth or password. In JSX the attribute is written `autoComplete`.
+- Fails when: such an input has no autocomplete token that names its purpose, or has `off`. Tokens from the WCAG list: `name`, `given-name`, `family-name`, `email`, `tel`, `organization`, `bday`, `username` (for a username input, and for the email or username input of a sign-in form), `new-password` on every password input of a sign-up form, `current-password` on the sign-in password input.
+- Severity: required. WCAG 1.3.5 Identify Input Purpose is a Level AA conformance criterion for these fields.
 - Fix: add the token to each input. Use `new-password` for a sign-up password and for the repeat password input if one remains.
 
 ### DRP-006 Email and phone fields use the wrong input type
@@ -64,14 +69,14 @@ The first value is the moment the owner names. Every rule that mentions "before 
 - Applies: web; also any native code that plainly blocks paste.
 - Read: handlers on password, username and one-time-code inputs.
 - Fails when: a handler cancels the paste event on one of those inputs, or a script stops password managers from filling it.
-- Severity: required. WCAG 3.3.8 says a page that stops copy and paste fails the criterion unless an alternative is provided, and OWASP says to allow paste.
+- Severity: required. WCAG 3.3.8 (Level AA) names password managers and copy and paste as mechanisms that satisfy it; the sentence that says a page which stops them fails comes from WCAG's Understanding document for 3.3.8, which explains the criterion rather than being the criterion. OWASP says to allow paste, and NIST's wording is that verifiers SHOULD permit it.
 - Fix: delete the handler.
 
 ### DRP-008 Password composition rules or a short maximum
 - Applies: web and mobile, on the sign-up password.
 - Read: the sign-up validation, on the client and in any shared schema.
 - Fails when: validation requires upper case, digits or symbols, limits which characters are allowed, or sets a maximum length below 64 characters.
-- Severity: required. OWASP states there should be no composition rules and a maximum of at least 64 characters.
+- Severity: required. NIST SP 800-63B says verifiers SHALL NOT impose other composition rules, and OWASP says there should be none; a maximum of at least 64 characters is a SHOULD in NIST and a recommendation in OWASP, so a lower maximum alone is reported inside this finding and not as a separate one.
 - Fix: enforce a minimum length only and raise the maximum to at least 64. Check candidates against a list of known-compromised passwords on the server.
 
 ### DRP-009 Password rules shown only after a failed submit
@@ -102,6 +107,7 @@ The first value is the moment the owner names. Every rule that mentions "before 
 
 ### DRP-012 Permission asked before the feature that needs it
 - Applies: web and mobile.
+- Reach: web (web.dev), iOS (Apple), Android (Android and Nielsen Norman Group pages on mobile apps).
 - Read: effects that run on mount, start-up or the first screen; calls that request notifications, location, camera, microphone, contacts or tracking; which feature uses each.
 - Fails when: a permission request runs on app start or when the first screen mounts, rather than when the user starts the feature that uses it, or several requests run in a row.
 - Severity: recommended. A request at launch is not a finding when the product cannot function without it: ask.
@@ -110,6 +116,7 @@ The first value is the moment the owner names. Every rule that mentions "before 
 
 ### DRP-013 Mandatory tour without a skip
 - Applies: web and mobile.
+- Reach: the Nielsen Norman Group tutorials page speaks of apps and products in general; its onboarding page and the Apple and Android pages speak of mobile apps. No fetched page speaks only of web sites.
 - Read: screens shown between sign-up and the first screen; the component that pages through them; whether they are remembered once seen.
 - Fails when: the tour is reached on every path to the first value and has no skip or close control on every screen, or a tour the user skipped or finished is shown again on a later launch. Report the number of screens; no page gives a limit.
 - Severity: recommended.
@@ -117,6 +124,7 @@ The first value is the moment the owner names. Every rule that mentions "before 
 
 ### DRP-014 Nonessential setup required before first value
 - Applies: web and mobile.
+- Reach: the Apple and Nielsen Norman Group onboarding pages speak of mobile apps; one Nielsen Norman Group sentence about starting to use the product right away is general. No fetched page speaks only of web sites.
 - Read: the screens and forms between sign-up and the first screen; which of them every user must complete.
 - Fails when: a profile, preference or theme step is mandatory and nothing before the first value reads its result.
 - Severity: recommended.
@@ -132,6 +140,7 @@ The first value is the moment the owner names. Every rule that mentions "before 
 
 ### DRP-016 Progress lost on back or refresh
 - Applies: web and mobile, for multi-step sign-up, setup or onboarding that takes more than one screen or asks several inputs.
+- Reach: Android design guidance only. No fetched page covers web forms.
 - Read: where each step's answers live: component state only, or storage, the URL or the server.
 - Fails when: answers and the current step live only in component state and nothing saves them, so a refresh, back or accidental exit loses all of them.
 - Severity: recommended.
@@ -139,13 +148,15 @@ The first value is the moment the owner names. Every rule that mentions "before 
 
 ### DRP-017 Redirect loop between sign-in and the app
 - Applies: web and mobile router code.
+- Reach: RFC 9110 covers HTTP 3xx redirects and says a client should detect redirect loops; it does not cover redirects made by client-side router code. The severity rests on the path not being completable, not on the RFC.
 - Read: every guard and redirect on the path from sign-in to the first screen, with the condition each one tests.
 - Fails when: two redirects send a user to each other under one condition, for example a guard sends a user to sign-in when a session is expired and sign-in sends any user with a stored session back to the app. Cite both lines.
-- Severity: required, because the path cannot be completed.
+- Severity: required, because the path cannot be completed. The quote is context about HTTP redirects, not a requirement on router code.
 - Fix: make both sides test the same condition, or clear the stale session on the way to sign-in.
 
 ### DRP-018 Rating or purchase prompt before first value
 - Applies: web and mobile.
+- Reach: the Nielsen Norman Group page speaks of popups on websites and applications; the Apple page speaks of ratings and purchases in apps and games.
 - Read: the first screen and the effects it runs; modals and paywalls shown before the first value.
 - Fails when: a rating request or a purchase prompt is shown on or before the first screen, before the user has done the first-value action.
 - Severity: recommended. A purchase that the product cannot work without is the owner's call: ask.

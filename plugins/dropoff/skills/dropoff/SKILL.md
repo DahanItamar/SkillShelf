@@ -1,19 +1,19 @@
 ---
 name: dropoff
-description: "Where do new users get stuck before they get value? A read-only trace of the real first-run path of a web or mobile app: entry, sign-up, sign-in, redirects and guards, email confirmation, onboarding screens, permission prompts and the first screen after sign-up, up to the first moment of value the owner names. Use when reviewing or changing sign-up, login, onboarding, the first screen or activation, when someone says users sign up but do not come back or too many drop off at sign-up, or on /dropoff. Reports a numbered path map with file:line, counts of steps, required fields and gates, and findings DRP-001 and up, each tied to a quoted source, with the smallest code fix. Does NOT trigger for visual polish, generic loading, empty or error states, legal consent, marketing copy or analytics setup."
+description: "Where do new users get stuck before they get value? A read-only trace of the real first-run path of a web or mobile app: entry, sign-up, sign-in, redirects and guards, email confirmation, onboarding screens, permission prompts and the first screen after sign-up, up to the first moment of value the owner names. Use when reviewing or changing sign-up, login, onboarding, the first screen or activation, when someone says users sign up but do not come back or too many drop off at sign-up, or on /dropoff. Reports a numbered path map with file:line, counts of steps, required fields and gates, and findings DRP-001 and up, each tied to a quoted source, with the smallest code fix. Does NOT trigger for visual polish, generic loading, empty or error states, legal consent, marketing copy, analytics setup or app store submission checks."
 ---
 
 # Dropoff
 
 Dropoff reads the code of a web or mobile app and traces the path a new user must walk from the entry point to the first moment of value, then reports what that path asks of them and where it can fail. It runs nothing, installs nothing and edits nothing unless the user names one fix.
 
-All paths below are relative to this skill folder. Not for: how screens look, loading, empty or error states in general, legal consent and privacy law, marketing copy, and analytics setup. Those need other tools; say so and stop. The one empty screen Dropoff looks at is the first screen after sign-up.
+All paths below are relative to this skill folder. Not for: how screens look, loading, empty or error states in general, legal consent and privacy law, marketing copy, analytics setup, and app store submission checks such as permission strings and privacy forms. Those need other tools; say so and stop. Dropoff asks when a permission is requested in the user's path, never whether the store will accept it. The one empty screen Dropoff looks at is the first screen after sign-up.
 
 ## Procedure
 
 ### 1. Get the first value
 - The first value is the moment the owner names, for example "they create a first project". If the request does not state it, ask once, using the wording in `references/templates.md`, and wait.
-- If no answer can be had, name the nearest moment the code shows, print it as assumed, and put every finding that depends on it under "Ask the owner" instead of raising it.
+- If no answer can be had, name the nearest moment the code shows, print it as assumed, and put every finding that depends on it under "Ask the owner" instead of raising it. The rules that depend on it are listed in `references/rules.md`; the rest are raised as usual.
 
 ### 2. Find the path
 - Find the stack from files, not from what the user says: router configuration, route or page folders, middleware, navigation stacks, `package.json`, native project folders.
@@ -38,7 +38,7 @@ Use `references/templates.md`: scope and first value, path map with counts, find
 
 ## Limits
 - A reading, not a measurement. It cannot see analytics, funnels, backend rules, email delivery, store listings or how real users behave, and it does not say how many users a finding costs.
-- The sources are pages by Baymard Institute, Nielsen Norman Group, the GOV.UK Design System, web.dev, MDN, W3C, OWASP, IETF, Apple and Google. Several describe online shopping, government services or one platform; each rule says where it reaches. The quotes in `references/sources.md` were fetched on the date printed there. If the live page differs, say so and use the live page.
+- The sources are pages by Baymard Institute, Nielsen Norman Group, the GOV.UK Design System, web.dev, MDN, W3C, OWASP, NIST, IETF, React, Apple and Google. Several describe online shopping, government services or one platform; each rule says where it reaches, and a `Reach:` line is copied into the finding. The quotes in `references/sources.md` were fetched on the date printed there. If the live page differs, say so and use the live page.
 - HTML form rules (DRP-005, DRP-006) do not cover native form attributes; report native forms as not checked for those rules.
 - Mobile code is read the same way as web code, but where a rule names an HTML attribute, native equivalents are not checked.
 - A model is not deterministic. Wording and order can vary between runs.

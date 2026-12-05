@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { readSession } from "../session";
+import { readSession, writeSession } from "../session";
 
 export function VerifyEmail() {
   const navigate = useNavigate();
@@ -9,8 +9,10 @@ export function VerifyEmail() {
     await fetch("/api/verify/resend", { method: "POST" });
   }
 
-  function check() {
-    if (readSession()?.emailVerified) navigate("/welcome");
+  async function check() {
+    const latest = await (await fetch("/api/session")).json();
+    writeSession(latest);
+    if (latest.emailVerified) navigate("/welcome");
   }
 
   return (

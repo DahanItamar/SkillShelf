@@ -16,11 +16,11 @@ Print in this order.
 ```text
 | # | Step | Where | Required inputs | Gate |
 |---|---|---|---|---|
-| 1 | Landing: the only action is Get started | `src/pages/Landing.tsx:8` (`<Link to="/signup">`) | - | - |
+| 1 | Landing: Get started leads to sign-up | `src/pages/Landing.tsx:8` (`<Link to="/signup">`) | - | - |
 | 2 | Sign-up form | `src/pages/SignUp.tsx:38` (`<form onSubmit={submit}>`) | 8: email, confirm email, username, ... | account creation |
 ```
 
-- One row per screen or route the user must pass, in order, ending with the row where the first value happens. A tour or setup that pages through several screens is one row; say how many screens in the Step cell.
+- One row per screen or route the user must pass, in order. The last row is always the first-value action, with its own row even when it happens on the first screen the user reaches; its Gate is `-` and its inputs are not counted. A tour or setup that pages through several screens is one row; say how many screens in the Step cell.
 - Where: `file:line` of the code that renders or enforces the step, then the quoted code in brackets, as in the example. The quoted code must be on that line.
 - Required inputs: `N: name, name` for the inputs the user must fill to leave this step, or `-`. Count an input once when a form, a schema and a server check all require it. The input of the first-value action itself is not counted.
 - Gate: `-` or one or more of: `account creation`, `email verification`, `tour`, `mandatory profile`, `permission prompt (<what>)`, `paywall`, `rating prompt`, `other (<what>)`, separated by `; `.
@@ -37,8 +37,8 @@ Print in this order.
 - Fix: delete both `onPaste` handlers.
 ```
 
-- One block per rule id. Cite every project line for that rule in `Evidence`, each as `file:line` followed by the quoted code in brackets. The first one is the heading's.
-- Why: what it costs the user, then `Quote:` and a short quote copied from that rule's entry in `sources.md`.
+- One block per rule id. Cite every project line for that rule in `Evidence`, each as `file:line` followed by the quoted code in brackets. Sort the evidence by file path (plain text order, so `src/Gate.tsx` comes before `src/pages/Login.tsx`) and then by line number. The heading carries the first evidence line, and `Anchor` is that line's quoted code.
+- Why: what it costs the user, then, if the rule has a `Reach:` line in `rules.md`, `Reach:` and that sentence copied as it stands, then `Quote:` and a short quote copied from that rule's entry in `sources.md`.
 - Fix: the smallest change to the code, not a redesign.
 
 ### Ask the owner
@@ -57,4 +57,4 @@ When the user has not named it, ask once, in these words, and wait:
 
 `What is the first moment a new user gets value from this app? One sentence, for example "they create a first project" or "they see their first report".`
 
-If no answer can be had, name the nearest moment visible in the code, print it as `First value (assumed, not confirmed)`, and keep every finding that depends on it under "Ask the owner" instead of raising it.
+If no answer can be had, name the nearest moment visible in the code, print it as `First value (assumed, not confirmed)`, and keep every finding that depends on it under "Ask the owner" instead of raising it. The rules that depend on the first value are listed in `rules.md` (DRP-001, DRP-002, DRP-003, DRP-012, DRP-013, DRP-014, DRP-018); all others are raised as usual.
