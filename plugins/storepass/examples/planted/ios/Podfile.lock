@@ -1,0 +1,7 @@
+PODS:
+  - FBSDKCoreKit (17.0.0)
+  - FBSDKLoginKit (17.0.0)
+  - GoogleSignIn (7.1.0)
+  - OneSignal (5.2.0)
+
+COCOAPODS: 1.15.2

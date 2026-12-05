@@ -1,0 +1,14 @@
+{
+  "name": "pantry",
+  "version": "2.0.0",
+  "private": true,
+  "dependencies": {
+    "@react-native-google-signin/google-signin": "^11.0.0",
+    "expo": "~52.0.0",
+    "expo-camera": "~16.0.0",
+    "expo-location": "~18.0.0",
+    "react-native": "0.76.0",
+    "react-native-fbsdk-next": "^13.0.0",
+    "react-native-onesignal": "^5.0.0"
+  }
+}

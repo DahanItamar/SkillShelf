@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Pantry",
+    "slug": "pantry",
+    "version": "2.0.0",
+    "ios": {
+      "bundleIdentifier": "com.example.pantry",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.example.pantry",
+      "versionCode": 1
+    }
+  }
+}

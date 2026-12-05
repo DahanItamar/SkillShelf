@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "storepass",
+  "displayName": "Storepass",
+  "version": "0.1.0",
+  "description": "Read-only pre-submission check for App Store and Google Play review. Reads the real project (iOS, Android, Expo, React Native, Flutter, Capacitor, Cordova, Unity, Godot) and reports findings with stable STP ids, the guideline or policy name, severity and file:line evidence, then drafts reviewer notes and privacy-form answers, and maps a rejection message to its guideline and fix. Every rule cites an official page.",
+  "author": {
+    "name": "Itamar Dahan",
+    "url": "https://github.com/DahanItamar"
+  },
+  "homepage": "https://github.com/DahanItamar/SkillShelf/tree/main/plugins/storepass",
+  "repository": "https://github.com/DahanItamar/SkillShelf",
+  "license": "MIT",
+  "keywords": [
+    "app-store",
+    "google-play",
+    "app-review",
+    "ios",
+    "android",
+    "react-native",
+    "expo",
+    "flutter",
+    "privacy-manifest",
+    "submission"
+  ]
+}
