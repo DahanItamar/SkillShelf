@@ -108,6 +108,30 @@ jobs:
         working-directory: plugins/storepass
         run: node --test scripts/check.test.mjs
 
+  vacuous-check:
+    name: vacuous / maintainer check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Maintainer check
+        working-directory: plugins/vacuous
+        run: node --test scripts/check.test.mjs
+
+  extant-check:
+    name: extant / maintainer check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Maintainer check
+        working-directory: plugins/extant
+        run: node --test scripts/check.test.mjs
+
   portability:
     name: portability / every SKILL.md is valid
     runs-on: ubuntu-latest

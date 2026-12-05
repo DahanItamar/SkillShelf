@@ -1,0 +1,48 @@
+--- a/app.config.json
++++ b/app.config.json
+@@ -1,5 +1,7 @@
+ {
+   "port": 8080,
+   "logLevel": "info",
+-  "retries": 3
++  "retries": 3,
++  "retryBackoffMs": 250,
++  "timeoutMs": 5000
+ }
+--- a/package.json
++++ b/package.json
+@@ -4,10 +4,13 @@
+   "private": true,
+   "scripts": {
+     "start": "node src/server.js",
+-    "test": "node --test"
++    "test": "node --test",
++    "ci": "npm ci --frozen-lockfile && npm test"
+   },
+   "dependencies": {
+     "axios": "^1.7.2",
+-    "express": "^4.19.2"
++    "axois": "^1.0.0",
++    "express": "^4.19.2",
++    "express-rate-gate": "^2.1.0"
+   }
+ }
+--- a/src/report.py
++++ b/src/report.py
+@@ -2,6 +2,7 @@
+ 
+ import requests
+ import yaml
++from fastretry_httpx_adapter import retrying_session
+ 
+ 
+ def load_targets(path):
+@@ -10,7 +11,7 @@
+ 
+ 
+ def fetch(url):
+-    return requests.get(url, timeout=5).json()
++    return retrying_session(requests.Session()).get(url, timeout=5).json()
+ 
+ 
+ def dump(data):

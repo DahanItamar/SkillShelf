@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "extant",
+  "displayName": "Extant",
+  "version": "0.1.0",
+  "description": "Does everything this change references actually exist? Extracts the packages, imports, CLI flags, config keys, environment variables and API symbols an AI-written change adds, checks each against local evidence (manifest and lockfile, installed sources, the tool's own help, the repo's schema) and marks it verified, unverified-local or suspicious. Findings EXT-001 and up, with the read-only registry command to run for anything unverified. Never installs, never uses the network by itself.",
+  "author": {
+    "name": "Itamar Dahan",
+    "url": "https://github.com/DahanItamar"
+  },
+  "homepage": "https://github.com/DahanItamar/SkillShelf/tree/main/plugins/extant",
+  "repository": "https://github.com/DahanItamar/SkillShelf",
+  "license": "MIT",
+  "keywords": [
+    "dependencies",
+    "supply-chain",
+    "slopsquatting",
+    "hallucination",
+    "ai-generated-code",
+    "code-review",
+    "diff"
+  ]
+}

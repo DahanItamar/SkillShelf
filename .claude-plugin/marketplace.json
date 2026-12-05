@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "skillshelf",
-  "description": "Standalone AI coding skills: Regwise, Edgecase, Blueprint, Showcase, Casebook, Truthpath, Storepass. Open Agent Skills format.",
+  "description": "Standalone AI coding skills: Regwise, Edgecase, Blueprint, Showcase, Casebook, Truthpath, Storepass, Vacuous, Extant. Open Agent Skills format.",
   "owner": {
     "name": "Itamar Dahan",
     "url": "https://github.com/DahanItamar"
@@ -171,6 +171,52 @@
         "flutter",
         "privacy-manifest",
         "submission"
+      ]
+    },
+    {
+      "name": "vacuous",
+      "displayName": "Vacuous",
+      "source": "./plugins/vacuous",
+      "description": "Can these tests fail? Reads a test suite in any language, maps each behaviour of the code under test to the tests that pin it, applies one named mental mutation per behaviour and cites the test that would fail or says none would. Findings VAC-001 and up, each with the minimal assertion that would make it fail. Read-only.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Itamar Dahan",
+        "url": "https://github.com/DahanItamar"
+      },
+      "homepage": "https://github.com/DahanItamar/SkillShelf/tree/main/plugins/vacuous",
+      "license": "MIT",
+      "category": "review",
+      "keywords": [
+        "testing",
+        "test-quality",
+        "mutation-testing",
+        "review",
+        "ai-generated-code",
+        "code-review",
+        "assertions"
+      ]
+    },
+    {
+      "name": "extant",
+      "displayName": "Extant",
+      "source": "./plugins/extant",
+      "description": "Does everything this change references actually exist? Extracts the packages, imports, CLI flags, config keys, environment variables and API symbols an AI-written change adds, checks each against local evidence (manifest and lockfile, installed sources, the tool's own help, the repo's schema) and marks it verified, unverified-local or suspicious. Findings EXT-001 and up, with the read-only registry command to run for anything unverified. Never installs, never uses the network by itself.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Itamar Dahan",
+        "url": "https://github.com/DahanItamar"
+      },
+      "homepage": "https://github.com/DahanItamar/SkillShelf/tree/main/plugins/extant",
+      "license": "MIT",
+      "category": "security",
+      "keywords": [
+        "dependencies",
+        "supply-chain",
+        "slopsquatting",
+        "hallucination",
+        "ai-generated-code",
+        "code-review",
+        "diff"
       ]
     }
   ]
